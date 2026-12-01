@@ -1,6 +1,6 @@
 ---
 title: "Install PowerBGInfo"
-description: "Install PowerBGInfo from the PowerShell Gallery for yourself or all users on Windows PowerShell 5.1 or PowerShell 7.6+, update it, and trust its signed releases."
+description: "Install and update signed PowerBGInfo releases from the PowerShell Gallery using Windows PowerShell 5.1 or PowerShell 7.6 and later."
 layout: docs
 ---
 
