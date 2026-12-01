@@ -60,7 +60,7 @@ Install from the [PowerShell Gallery](https://www.powershellgallery.com/packages
 Install-Module -Name PowerBGInfo -Scope CurrentUser
 ```
 
-PowerBGInfo runs in Windows PowerShell 5.1 on Windows and PowerShell 7.4 or later on
+PowerBGInfo runs in Windows PowerShell 5.1 on Windows and PowerShell 7.6 or later on
 Windows, macOS, and Linux. File rendering works without a graphical session.
 Use `Get-BGInfoCapability` to inspect the desktop backend before applying a
 wallpaper; per-display images and automatic sizing depend on that backend.
@@ -447,7 +447,7 @@ NativeAOT.
 
 The VS Code PowerShell extension has a known problem with the module in
 Windows PowerShell 5.1. The regular Windows PowerShell 5.1 console,
-Windows PowerShell ISE and PowerShell 7.4 or later work.
+Windows PowerShell ISE and PowerShell 7.6 or later work.
 
 ## Development and validation
 

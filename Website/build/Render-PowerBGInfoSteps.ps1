@@ -18,13 +18,13 @@
     Without ModulePath, the script exports that commit to an owned temporary source snapshot and builds there.
     ModulePath can name a separate source snapshot; do not point it at the website working tree. The script checks that the
     module's PowerBGInfo.psd1, PowerBGInfo.psm1 and tracked Sources files match that commit, then builds the
-    net8.0-windows development assembly before importing the module. This prevents a stale DLL in the scratch module
+    Core development assembly before importing the module. This prevents a stale DLL in the scratch module
     from rendering steps while the data file claims a newer source commit. Each run uses the en-US culture and sets
     COMPUTERNAME to the sample name the steps use, so a render never carries the name of the machine that produced it.
 
     The script owns static/powerbginfo/build/ and stages new PNG and JSON output before promoting both together.
     On failure it restores the previous website output. It never changes the source repository.
-    Rendering requires Windows and PowerShell 7.4 or later.
+    Rendering requires Windows. Snapshots targeting .NET 10 require PowerShell 7.6 or later.
 
 .EXAMPLE
     pwsh ./Website/build/Render-PowerBGInfoSteps.ps1 -Ref v2.0.6
@@ -133,12 +133,24 @@ if ($externalBuildInputs.Count) {
     throw "The build depends on inputs outside the recorded module snapshot: [$($externalBuildInputs -join ', ')]. Pass a repository-root snapshot that includes these inputs."
 }
 if (-not $IsWindows) { throw 'PowerBGInfo step rendering requires Windows; the committed renders are retained on other platforms.' }
+$projectXml = [xml](Get-Content -LiteralPath $project -Raw)
+$frameworks = $projectXml.Project.PropertyGroup.TargetFrameworks -split ';'
+$coreFramework = if ('net10.0' -in $frameworks) {
+    if ($PSVersionTable.PSVersion -lt [version]'7.6') {
+        throw 'This PowerBGInfo source snapshot requires PowerShell 7.6 or later.'
+    }
+    'net10.0'
+} elseif ('net8.0' -in $frameworks) {
+    'net8.0'
+} else {
+    'net8.0-windows'
+}
 Write-Host "Building PowerBGInfo $($commit.Substring(0, 7)) for the step renders..." -ForegroundColor Cyan
 Push-Location $moduleRoot
 try {
     $buildArguments = @(
         'build', 'Sources/PowerBGInfo.PowerShell/PowerBGInfo.PowerShell.csproj',
-        '--configuration', 'Debug', '--framework', 'net8.0-windows', '--no-incremental',
+        '--configuration', 'Debug', '--framework', $coreFramework, '--no-incremental',
         '--property:GeneratePackageOnBuild=false', '-nodeReuse:false', '--disable-build-servers'
     )
     if ($ChartForgeXProjectPath) { $buildArguments += "--property:ChartForgeXProjectPath=$ChartForgeXProjectPath" }
@@ -234,7 +246,7 @@ Import-Module '$($ModulePath.Replace("'", "''"))' -WarningAction SilentlyContinu
 `$ErrorActionPreference = 'Stop'
 & '$((Join-Path $sourceRoot "steps/$file").Replace("'", "''"))' -OutputDirectory '$($output.Replace("'", "''"))' *>&1 | ForEach-Object { if (`$_ -is [System.Management.Automation.WarningRecord]) { "WARNING: `$(`$_.Message)" } else { `$_ } } | Out-String -Width 200
 "@
-        $console = pwsh -NoProfile -NonInteractive -Command $command 2>&1 | Out-String
+        $console = & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -NonInteractive -Command $command 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0) { throw "Step '$($step.id)' failed:`n$console" }
         $png = Join-Path $output 'wallpaper.png'
         if (-not (Test-Path -LiteralPath $png)) { throw "Step '$($step.id)' wrote no wallpaper.png:`n$console" }

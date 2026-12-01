@@ -113,7 +113,7 @@
       "id": "macos",
       "lede": "Preview. PowerBGInfo sets the current user's desktop picture through AppKit on each screen macOS reports. There is no lock-screen or all-users option.",
       "steps": [
-        "Install PowerShell 7.4 or later. The portable build of the module needs it.",
+        "Install PowerShell 7.6 or later. The portable build of the module needs it.",
         "Run `Get-BGInfoCapability` in your own login session and check that the `macos` backend is available.",
         "Render with `-NoApply` and open the PNG before you change anything.",
         "Apply it with `-Target Wallpaper`.",
@@ -121,7 +121,7 @@
       ],
       "code": {
         "lang": "powershell",
-        "label": "PowerShell 7.4+",
+        "label": "PowerShell 7.6+",
         "lines": [
           "Install-Module PowerBGInfo -Scope CurrentUser",
           "Get-BGInfoCapability",
@@ -151,7 +151,7 @@
       "id": "linux",
       "lede": "Preview. GNOME through GSettings and KDE Plasma through its D-Bus scripting interface. On any other desktop PowerBGInfo renders a file and leaves applying it to you.",
       "steps": [
-        "Install PowerShell 7.4 or later and the module.",
+        "Install PowerShell 7.6 or later and the module.",
         "Open a terminal inside the graphical session of the user who will see the wallpaper. An SSH session, root or a system account cannot change that desktop.",
         "Run `Get-BGInfoCapability` to see which desktop backend it found.",
         "Set the image size with `New-BGInfoBackground -Width` and `-Height`. The GNOME and KDE adapters do not report physical screen sizes.",
@@ -160,7 +160,7 @@
       ],
       "code": {
         "lang": "powershell",
-        "label": "PowerShell 7.4+",
+        "label": "PowerShell 7.6+",
         "lines": [
           "# In the user's desktop session, not over SSH",
           "Get-BGInfoCapability",
@@ -222,7 +222,7 @@
       },
       "code": {
         "lang": "powershell",
-        "label": "PowerShell 7.4+",
+        "label": "PowerShell 7.6+",
         "lines": [
           "$facts = Get-BGInfoSystemInfo",
           "New-BGInfo -Target File -Theme Graphite -OutputFileName 'machine.png' `",

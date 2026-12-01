@@ -199,8 +199,8 @@ Whatever the route, the same three pieces repeat:
 
 ## Getting the module onto machines
 
-PowerBGInfo supports Windows PowerShell 5.1 and PowerShell 7 (the manifest
-lists both editions and ships .NET Framework 4.7.2 and .NET 8 binaries).
+PowerBGInfo supports Windows PowerShell 5.1 and PowerShell 7.6 or later (the manifest
+lists both editions and ships .NET Framework 4.7.2 and .NET 10 binaries).
 The rendering and desktop libraries are inside the module; nothing else
 needs installing. Pick one host per route and use the module path of that
 host:

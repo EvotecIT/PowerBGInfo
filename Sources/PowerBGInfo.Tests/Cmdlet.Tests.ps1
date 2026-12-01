@@ -1,6 +1,6 @@
 $discoveryConfiguration = if ([string]::IsNullOrWhiteSpace($Env:PowerBGInfoDevelopmentConfiguration)) { 'Debug' } else { $Env:PowerBGInfoDevelopmentConfiguration }
 $discoveryFallbackConfiguration = if ($discoveryConfiguration -eq 'Debug') { 'Release' } else { 'Debug' }
-$discoveryFramework = if ($PSVersionTable.PSEdition -eq 'Desktop') { 'net472' } else { 'net8.0' }
+$discoveryFramework = if ($PSVersionTable.PSEdition -eq 'Desktop') { 'net472' } else { 'net10.0' }
 $modulePath = $Env:POWERBGINFO_TEST_MODULE
 if ([string]::IsNullOrWhiteSpace($modulePath)) {
     $modulePath = Join-Path -Path $PSScriptRoot -ChildPath "..\PowerBGInfo.PowerShell\bin\$discoveryConfiguration\$discoveryFramework\PowerBGInfo.PowerShell.dll"
@@ -878,7 +878,7 @@ New-BGInfo {
         $scriptPath = Join-Path -Path $TestDrive -ChildPath 'bginfo-script-module.ps1'
         $modulePath = $Env:POWERBGINFO_TEST_MODULE
         if ([string]::IsNullOrWhiteSpace($modulePath)) {
-            $moduleFramework = if ($PSEdition -eq 'Core') { 'net8.0' } else { 'net472' }
+            $moduleFramework = if ($PSEdition -eq 'Core') { 'net10.0' } else { 'net472' }
             $modulePath = Join-Path -Path $PSScriptRoot -ChildPath "..\PowerBGInfo.PowerShell\bin\$testConfiguration\$moduleFramework\PowerBGInfo.PowerShell.dll"
             if (-not (Test-Path -LiteralPath $modulePath)) {
                 $modulePath = Join-Path -Path $PSScriptRoot -ChildPath "..\PowerBGInfo.PowerShell\bin\$fallbackConfiguration\$moduleFramework\PowerBGInfo.PowerShell.dll"

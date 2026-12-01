@@ -104,7 +104,7 @@ Build-Module -ModuleName 'PowerBGInfo' {
         NETProjectName                    = 'PowerBGInfo.PowerShell'
         NETProjectPath                    = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../Sources/PowerBGInfo.PowerShell/PowerBGInfo.PowerShell.csproj')).Path
         NETConfiguration                  = 'Release'
-        NETFramework                      = 'net8.0', 'net472'
+        NETFramework                      = 'net10.0', 'net472'
         # PowerShell supplies WMI. Browser runtime assets do not run in desktop PowerShell.
         NETExcludeLibraryFilter           = @('System.Management*', 'System.CodeDom*', 'runtimes?browser?*')
         NETHandleAssemblyWithSameName     = $true

@@ -158,8 +158,8 @@ using the host's normal scheduling facilities. The CLI's PowerShell authoring
 process has a 120-second outer deadline, configurable through
 `--script-timeout`; data-source deadlines remain separate.
 
-The portable PowerShell 7 payload requires PowerShell 7.4 or later and uses
-`net8.0`; Windows PowerShell 5.1 keeps
+The portable PowerShell 7 payload requires PowerShell 7.6 or later and uses
+`net10.0`. Windows PowerShell 5.1 keeps
 the `net472` payload. Windows facts are selected at runtime so the portable
 payload preserves Windows WMI functionality. NativeAOT validation generates
 files with `--no-apply`; it does not qualify desktop changes. Use PowerShell or
