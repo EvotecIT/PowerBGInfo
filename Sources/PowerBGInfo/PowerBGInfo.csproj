@@ -11,7 +11,7 @@
         <Nullable>enable</Nullable>
         <LangVersion>Latest</LangVersion>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <DesktopManagerVersion>4.9.1</DesktopManagerVersion>
+        <DesktopManagerVersion>5.0.0</DesktopManagerVersion>
         <ChartForgeXVersion>4.0.3</ChartForgeXVersion>
     </PropertyGroup>
     <ItemGroup>
