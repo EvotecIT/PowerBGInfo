@@ -1,6 +1,6 @@
 ---
 title: "Install PowerBGInfo"
-description: "Install PowerBGInfo from the PowerShell Gallery for yourself or all users on Windows PowerShell 5.1 or 7, update it, and trust its signed releases."
+description: "Install and update signed PowerBGInfo releases from the PowerShell Gallery using Windows PowerShell 5.1 or PowerShell 7.6 and later."
 layout: docs
 ---
 
@@ -21,7 +21,7 @@ Import-Module PowerBGInfo
 Get-Command -Module PowerBGInfo
 ```
 
-PowerBGInfo supports Windows PowerShell 5.1 and PowerShell 7 on Windows. The package includes the rendering and desktop libraries it needs; separate installs of ImagePlayground or DesktopManager are not required. To update an existing installation, run `Update-Module PowerBGInfo`.
+PowerBGInfo supports Windows PowerShell 5.1 and PowerShell 7.6 or later on Windows. The package includes the rendering and desktop libraries it needs; separate installs of ImagePlayground or DesktopManager are not required. To update an existing installation, run `Update-Module PowerBGInfo`.
 
 Every release is Authenticode-signed by Evotec. For machines that run it unattended, install it for all users, pinned to the version you tested, and read how to trust the publisher where the execution policy is `AllSigned`:
 

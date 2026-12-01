@@ -219,11 +219,22 @@ jobs:
           if ($image.Width -ne 640 -or $image.Height -ne 360) { throw 'Unexpected Windows PowerShell image dimensions.' }
         timeout-minutes: 5
 
-      - name: Verify packaged portable Core retains Windows WMI facts
+      - name: Verify packaged DLLs and portable Core Windows WMI facts
         shell: pwsh
         run: |
           $manifest = Get-ChildItem ./Artefacts/Unpacked/Modules/PowerBGInfo -Filter PowerBGInfo.psd1 -Recurse |
               Select-Object -First 1
+          if ($null -eq $manifest) { throw 'Packaged module manifest was not produced.' }
+          $core = Join-Path $manifest.DirectoryName 'Lib/Core'
+          $desktop = Join-Path $manifest.DirectoryName 'Lib/Default'
+          foreach ($dll in @('System.Text.Json.dll', 'System.Text.Encodings.Web.dll', 'System.IO.Pipelines.dll')) {
+              if (Test-Path -LiteralPath (Join-Path $core $dll)) {
+                  throw "PowerShell 7.6 supplies $dll. The Core payload should use the host assembly."
+              }
+              if (-not (Test-Path -LiteralPath (Join-Path $desktop $dll) -PathType Leaf)) {
+                  throw "Windows PowerShell 5.1 needs $dll in the Default payload."
+              }
+          }
           Import-Module $manifest.FullName -Force -ErrorAction Stop
           $facts = Get-BGInfoSystemInfo
           if ([string]::IsNullOrWhiteSpace($facts.OSName) -or $facts.OSName -eq 'Unknown') {

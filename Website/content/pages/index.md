@@ -29,7 +29,7 @@ meta.social_description: "Machine details, health, charts and diagrams drawn ont
 Install-Module PowerBGInfo -Scope CurrentUser
 ```
 
-The module works in Windows PowerShell 5.1 and in PowerShell 7.4 or later. It needs no separate helper modules. Use `Update-Module PowerBGInfo` after testing a new version.
+The module works in Windows PowerShell 5.1 and in PowerShell 7.6 or later. It needs no separate helper modules. Use `Update-Module PowerBGInfo` after testing a new version.
 
 ## Render a preview to a file
 

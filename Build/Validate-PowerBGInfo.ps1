@@ -4,7 +4,7 @@ Builds and validates file-only PowerBGInfo workflows on the current platform.
 .DESCRIPTION
 Runs managed and PowerShell contracts, compares decoded image pixels across CLI and module paths,
 and optionally checks local single-file and NativeAOT output. It does not apply desktop settings or publish packages.
-Run with Windows PowerShell 5.1 to exercise net472 module commands, or PowerShell 7 to exercise net8.0.
+Run with Windows PowerShell 5.1 to exercise net472 module commands, or PowerShell 7.6 to exercise net10.0.
 .PARAMETER Configuration
 Build configuration used by the module, CLI, and tests.
 .PARAMETER DesktopManagerProjectPath
@@ -104,7 +104,7 @@ function Invoke-ValidationCli {
 }
 
 $isWindowsHost = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
-$moduleFramework = if ($PSVersionTable.PSEdition -eq 'Desktop') { 'net472' } else { 'net8.0' }
+$moduleFramework = if ($PSVersionTable.PSEdition -eq 'Desktop') { 'net472' } else { 'net10.0' }
 $powerShellName = if ($PSVersionTable.PSEdition -eq 'Desktop') {
     'powershell.exe'
 } elseif ($isWindowsHost) {
@@ -143,13 +143,10 @@ $sourceProperties = @(
 if (-not $isWindowsHost) {
     $sourceProperties += '-p:EnableWindowsTargeting=true'
 }
-$buildProperties = @($sourceProperties)
-if (-not $isWindowsHost) {
-    $buildProperties += @('--framework', 'net8.0')
-}
-
 $repositoryRoot = Split-Path -Path $PSScriptRoot -Parent
 $solutionPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources\PowerBGInfo.sln'
+$moduleProjectPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources/PowerBGInfo.PowerShell/PowerBGInfo.PowerShell.csproj'
+$testProjectPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj'
 $cliProjectPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources\PowerBGInfo.Cli\PowerBGInfo.Cli.csproj'
 $modulePath = Join-Path -Path $repositoryRoot -ChildPath "Sources/PowerBGInfo.PowerShell/bin/$Configuration/$moduleFramework/PowerBGInfo.PowerShell.dll"
 $cliPath = Join-Path -Path $repositoryRoot -ChildPath "Sources/PowerBGInfo.Cli/bin/$Configuration/net8.0/PowerBGInfo.Cli.dll"
@@ -177,10 +174,18 @@ try {
     $Env:POWERBGINFO_TEST_CLI = $cliPath
     New-Item -ItemType Directory -Path $renderDirectory -Force | Out-Null
 
-    dotnet build $solutionPath -c $Configuration @buildProperties
-    Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Solution build'
-    dotnet test $solutionPath -c $Configuration --no-build @buildProperties
-    Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Solution test run'
+    if ($isWindowsHost) {
+        dotnet build $solutionPath -c $Configuration @sourceProperties
+        Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Solution build'
+        dotnet test $solutionPath -c $Configuration --no-build @sourceProperties
+        Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Solution test run'
+    } else {
+        dotnet build $moduleProjectPath -c $Configuration -f $moduleFramework @sourceProperties
+        Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Portable PowerShell module build'
+        # The managed tests build their .NET 8 CLI project reference for the script checks below.
+        dotnet test $testProjectPath -c $Configuration -f net8.0 @sourceProperties
+        Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Portable managed test run'
+    }
 
     $pesterPaths = @('Cmdlet.Tests.ps1', 'Features.Tests.ps1', 'WidgetContracts.Tests.ps1') | ForEach-Object {
         Join-Path -Path $repositoryRoot -ChildPath "Sources/PowerBGInfo.Tests/$_"
