@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/EvotecIT/PSPublishModule/main/Schemas/powerforge.web.enginelock.schema.json",
   "repository": "EvotecIT/PSPublishModule",
-  "ref": "a59da372d66af663a6591a9e7d4d9aa3abc4547c",
+  "ref": "c74dd1d9e69c9300995fc303945fa4cf6cfd558f",
   "channel": "stable",
   "updatedUtc": "2026-10-26T17:42:32Z"
 }
