@@ -9,16 +9,16 @@ namespace PowerBGInfo.Tests;
 public sealed class BgInfoMarkLabelContrastTests
 {
     [Theory]
-    [InlineData(BgInfoChartKind.Bar, VisualThemeMode.Light)]
-    [InlineData(BgInfoChartKind.Bar, VisualThemeMode.Dark)]
-    [InlineData(BgInfoChartKind.HorizontalBar, VisualThemeMode.Light)]
-    [InlineData(BgInfoChartKind.HorizontalBar, VisualThemeMode.Dark)]
-    public void DefaultInsideLabelsUseContrastingInkAndAuthoredColorsStillWin(BgInfoChartKind kind, VisualThemeMode mode)
+    [InlineData(BgInfoChartKind.Bar, BgInfoThemeMode.Light)]
+    [InlineData(BgInfoChartKind.Bar, BgInfoThemeMode.Dark)]
+    [InlineData(BgInfoChartKind.HorizontalBar, BgInfoThemeMode.Light)]
+    [InlineData(BgInfoChartKind.HorizontalBar, BgInfoThemeMode.Dark)]
+    public void DefaultInsideLabelsUseContrastingInkAndAuthoredColorsStillWin(BgInfoChartKind kind, BgInfoThemeMode mode)
     {
         var definition = new BgInfoChart { Kind = kind, ThemeMode = mode, ShowDataLabels = true, LineColor = ChartColors.Cyan };
         var config = new BgInfoConfiguration();
         var plot = BgInfoChartRenderer.BuildChartForgeXChart(definition, new[] { 42d, 73d }, config, 400, 180)
-            .WithDataLabelPlacement(ChartDataLabelPlacement.Inside);
+            .DataLabels(d => d.Placement(ChartDataLabelPlacement.Inside));
         var labels = LabelNodes(plot.ToSvg());
         Assert.Equal(2, labels.Length);
         Assert.All(labels, label => Assert.True(Contrast(ChartColor.FromHex((string)label.Attribute("fill")!), ChartColors.Cyan) >= 4.5));
@@ -32,12 +32,12 @@ public sealed class BgInfoMarkLabelContrastTests
 
         config.ValueColor = ChartColors.Magenta;
         plot = BgInfoChartRenderer.BuildChartForgeXChart(definition, new[] { 42d, 73d }, config, 400, 180)
-            .WithDataLabelPlacement(ChartDataLabelPlacement.Inside);
+            .DataLabels(d => d.Placement(ChartDataLabelPlacement.Inside));
         Assert.All(LabelNodes(plot.ToSvg()), label => Assert.Equal(ChartColors.Magenta, ChartColor.FromHex((string)label.Attribute("fill")!)));
 
         definition.ValueColor = ChartColors.Gold;
         plot = BgInfoChartRenderer.BuildChartForgeXChart(definition, new[] { 42d, 73d }, config, 400, 180)
-            .WithDataLabelPlacement(ChartDataLabelPlacement.Inside);
+            .DataLabels(d => d.Placement(ChartDataLabelPlacement.Inside));
         Assert.All(LabelNodes(plot.ToSvg()), label => Assert.Equal(ChartColors.Gold, ChartColor.FromHex((string)label.Attribute("fill")!)));
     }
 

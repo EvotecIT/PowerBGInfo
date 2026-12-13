@@ -77,7 +77,7 @@ public class CmdletNewBGInfoLabel : PSCmdlet {
         var theme = BgInfoThemeScope.Current;
         ChartForgeX.Primitives.ChartColor? roleColor = null;
         if (Status != BgInfoStatus.None) {
-            roleColor = (theme?.StatusColors ?? BgInfoStatusColors.Default(theme?.Mode ?? ChartForgeX.Themes.VisualThemeMode.Dark)).Resolve(Status);
+            roleColor = (theme?.StatusColors ?? BgInfoStatusColors.Default(theme?.Mode ?? BgInfoThemeMode.Dark)).Resolve(Status);
         } else if (Accent.IsPresent && theme != null) {
             roleColor = theme.Accent;
         } else if (Muted.IsPresent && theme != null) {

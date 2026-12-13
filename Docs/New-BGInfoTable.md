@@ -11,12 +11,12 @@ Creates a table panel from objects or explicit rows.
 ## SYNTAX
 ### Objects (Default)
 ```powershell
-New-BGInfoTable [[-Property] <Object[]>] [-InputObject <Object>] [-StatusColumn <string>] [-StatusMap <Hashtable>] [-Dense] [-NoHeader] [-NoStriping] [-Title <string>] [-Note <string>] [-Id <string>] [-Width <int>] [-Height <int>] [-Region <BgInfoRegion>] [-Anchor <BgInfoTextPosition>] [-OffsetX <int>] [-OffsetY <int>] [-PositionX <int>] [-PositionY <int>] [-ThemeMode <VisualThemeMode>] [-BackgroundColor <Object>] [-BorderColor <Object>] [-CornerRadius <double>] [-Padding <int>] [-TitleColor <Object>] [-TitleFontSize <float>] [-TitleFontWeight <int>] [-TitleTextCase <TextCaseTransform>] [-TextColor <Object>] [-MutedColor <Object>] [-Accent <Object>] [-FontFamilyName <string>] [-Scale <double>] [<CommonParameters>]
+New-BGInfoTable [[-Property] <Object[]>] [-InputObject <Object>] [-StatusColumn <string>] [-StatusMap <hashtable>] [-Dense] [-NoHeader] [-NoStriping] [-Title <string>] [-Note <string>] [-Id <string>] [-Width <int>] [-Height <int>] [-Region <BgInfoRegion>] [-Anchor <BgInfoTextPosition>] [-OffsetX <int>] [-OffsetY <int>] [-PositionX <int>] [-PositionY <int>] [-ThemeMode <BgInfoThemeMode>] [-BackgroundColor <Object>] [-BorderColor <Object>] [-CornerRadius <double>] [-Padding <int>] [-TitleColor <Object>] [-TitleFontSize <float>] [-TitleFontWeight <int>] [-TitleTextCase <TextCaseTransform>] [-TextColor <Object>] [-MutedColor <Object>] [-Accent <Object>] [-FontFamilyName <string>] [-Scale <double>] [<CommonParameters>]
 ```
 
 ### Rows
 ```powershell
-New-BGInfoTable -Column <string[]> -Row <Object[]> [-StatusColumn <string>] [-StatusMap <Hashtable>] [-Dense] [-NoHeader] [-NoStriping] [-Title <string>] [-Note <string>] [-Id <string>] [-Width <int>] [-Height <int>] [-Region <BgInfoRegion>] [-Anchor <BgInfoTextPosition>] [-OffsetX <int>] [-OffsetY <int>] [-PositionX <int>] [-PositionY <int>] [-ThemeMode <VisualThemeMode>] [-BackgroundColor <Object>] [-BorderColor <Object>] [-CornerRadius <double>] [-Padding <int>] [-TitleColor <Object>] [-TitleFontSize <float>] [-TitleFontWeight <int>] [-TitleTextCase <TextCaseTransform>] [-TextColor <Object>] [-MutedColor <Object>] [-Accent <Object>] [-FontFamilyName <string>] [-Scale <double>] [<CommonParameters>]
+New-BGInfoTable -Column <string[]> -Row <Object[]> [-StatusColumn <string>] [-StatusMap <hashtable>] [-Dense] [-NoHeader] [-NoStriping] [-Title <string>] [-Note <string>] [-Id <string>] [-Width <int>] [-Height <int>] [-Region <BgInfoRegion>] [-Anchor <BgInfoTextPosition>] [-OffsetX <int>] [-OffsetY <int>] [-PositionX <int>] [-PositionY <int>] [-ThemeMode <BgInfoThemeMode>] [-BackgroundColor <Object>] [-BorderColor <Object>] [-CornerRadius <double>] [-Padding <int>] [-TitleColor <Object>] [-TitleFontSize <float>] [-TitleFontWeight <int>] [-TitleTextCase <TextCaseTransform>] [-TextColor <Object>] [-MutedColor <Object>] [-Accent <Object>] [-FontFamilyName <string>] [-Scale <double>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -29,6 +29,7 @@ Pipe objects in and pick columns with -Property, or pass -Column and -Row. A -St
 Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 |
     New-BGInfoTable -Region Right -Title 'Top processes' -Property Name, Id, @{ Name = 'CPU s'; Expression = { [math]::Round($_.CPU) } }
 ```
+
 
 ### EXAMPLE 2
 ```powershell
@@ -477,7 +478,7 @@ Accept wildcard characters: False
 Light or Dark content.
 
 ```yaml
-Type: VisualThemeMode
+Type: BgInfoThemeMode
 Parameter Sets: Objects, Rows
 Aliases: None
 Possible values: Light, Dark

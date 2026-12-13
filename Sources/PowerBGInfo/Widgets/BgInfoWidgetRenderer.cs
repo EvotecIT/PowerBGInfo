@@ -11,7 +11,7 @@ namespace PowerBGInfo;
 internal sealed class BgInfoWidgetStyle {
     public BgInfoWidgetStyle(BgInfoWidget widget, BgInfoConfiguration config) {
         Mode = widget.ThemeMode;
-        var tokens = Mode == VisualThemeMode.Dark ? VisualDesignTokens.GraphiteDark() : VisualDesignTokens.GraphiteLight();
+        var tokens = Mode == BgInfoThemeMode.Dark ? VisualDesignTokens.GraphiteDark() : VisualDesignTokens.GraphiteLight();
         Ink = widget.TextColor ?? tokens.Foreground;
         Muted = widget.MutedColor ?? tokens.MutedForeground;
         Accent = widget.Accent ?? tokens.Accent;
@@ -24,7 +24,7 @@ internal sealed class BgInfoWidgetStyle {
         FontFamily = widget.FontFamilyName ?? config.CustomFontFamilyName ?? VisualTheme.Graphite().Typography.Family;
     }
 
-    public VisualThemeMode Mode { get; }
+    public BgInfoThemeMode Mode { get; }
     public ChartColor Ink { get; }
     public ChartColor Muted { get; }
     public ChartColor Accent { get; }
@@ -46,10 +46,10 @@ internal sealed class BgInfoWidgetStyle {
     /// <param name="surface">Table header and striping surface.</param>
     /// <param name="palette">Series palette; defaults to <see cref="Palette"/>. See <see cref="StatusBlockPalette"/>.</param>
     public VisualTheme CreateTheme(ChartColor? surface = null, ChartColor[]? palette = null) => VisualTheme.Graphite().WithFontFamily(FontFamily).Configure(builder => {
-        var colors = builder.Colors(Mode);
+        var colors = builder.Colors(Mode.ToChartThemeMode());
         colors.Background = ChartColor.Transparent;
         // Table headers and striping read the surface; a mid-tone keeps both subtle on glass panels.
-        colors.Surface = surface ?? ChartColor.FromHex(Mode == VisualThemeMode.Dark ? "#1E293B" : "#E2E8F0");
+        colors.Surface = surface ?? ChartColor.FromHex(Mode == BgInfoThemeMode.Dark ? "#1E293B" : "#E2E8F0");
         colors.ElevatedSurface = ChartColor.Transparent;
         colors.Foreground = Ink;
         colors.MutedForeground = Muted;
@@ -153,6 +153,6 @@ internal static partial class BgInfoWidgetRenderer {
     internal static RgbaImage Contain(RgbaImage source, int width, int height) {
         var composition = ImageComposition.CreateTransparent(Math.Max(1, width), Math.Max(1, height));
         composition.DrawImage(source, 0, 0, width, height, VisualCanvasImageFit.Contain);
-        return composition.ToImage();
+        return composition.ToRgbaImage();
     }
 }

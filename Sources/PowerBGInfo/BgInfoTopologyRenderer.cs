@@ -1,3 +1,4 @@
+using ChartForgeX;
 using System;
 using Color = ChartForgeX.Primitives.ChartColor;
 using ChartForgeX.Topology;
@@ -43,7 +44,7 @@ internal static class BgInfoTopologyRenderer {
         var diagramPixelHeight = Math.Max(1, (int)Math.Round(diagramHeight));
         var chart = BuildTopology(topology, Math.Max(1, diagramPixelWidth / scale), Math.Max(1, diagramPixelHeight / scale));
         var options = BuildRenderOptions(topology);
-        options.PngOutputScale = scale;
+        options.RasterScale = scale;
 
         image.DrawImage(chart.ToRgbaImage(options), left, top, diagramWidth, diagramHeight);
         return image;
@@ -51,9 +52,9 @@ internal static class BgInfoTopologyRenderer {
 
     private static TopologyChart BuildTopology(BgInfoTopology topology, int width, int height) {
         var chart = TopologyChart.Create()
-            .WithViewport(width, height, 18)
-            .WithLayout(topology.Layout, topology.Direction)
-            .WithTheme(CreateTheme(topology), ResolveThemeMode(topology));
+            .Viewport(new TopologyViewport(width, height, 18))
+            .LayoutMode(topology.Layout).LayoutDirection(topology.Direction)
+            .Theme(CreateTheme(topology)).ThemeMode(ResolveThemeMode(topology).ToChartThemeMode());
 
         // A panel draws its own header, so the diagram keeps the full remaining area.
         if (!topology.HasPanel && !string.IsNullOrWhiteSpace(topology.Title)) {
@@ -87,7 +88,7 @@ internal static class BgInfoTopologyRenderer {
     }
 
     private static ChartForgeX.Typography.TextStyle CreateHeaderStyle(BgInfoTopology topology, BgInfoConfiguration config) {
-        var tokens = ResolveThemeMode(topology) == VisualThemeMode.Dark ? VisualDesignTokens.GraphiteDark() : VisualDesignTokens.GraphiteLight();
+        var tokens = ResolveThemeMode(topology) == BgInfoThemeMode.Dark ? VisualDesignTokens.GraphiteDark() : VisualDesignTokens.GraphiteLight();
         return BgInfoRasterImage.CreateTextStyle(
             topology.TitleFontSize ?? config.FontSize,
             !string.IsNullOrWhiteSpace(topology.FontFamilyName) ? topology.FontFamilyName! : config.CustomFontFamilyName ?? VisualTheme.Graphite().Typography.Family,
@@ -100,15 +101,15 @@ internal static class BgInfoTopologyRenderer {
             topology.TitleTextCase ?? ChartForgeX.Typography.TextCaseTransform.None);
     }
 
-    private static VisualThemeMode ResolveThemeMode(BgInfoTopology topology) =>
-        string.Equals(topology.Theme, "Light", StringComparison.OrdinalIgnoreCase) ? VisualThemeMode.Light : VisualThemeMode.Dark;
+    private static BgInfoThemeMode ResolveThemeMode(BgInfoTopology topology) =>
+        string.Equals(topology.Theme, "Light", StringComparison.OrdinalIgnoreCase) ? BgInfoThemeMode.Light : BgInfoThemeMode.Dark;
 
     // Transparent overlays and panels both let the wallpaper or panel show through the diagram canvas.
     private static VisualTheme CreateTheme(BgInfoTopology topology) {
         var theme = VisualTheme.Graphite();
         if (!string.IsNullOrWhiteSpace(topology.FontFamilyName)) theme = theme.WithFontFamily(topology.FontFamilyName!);
         return theme.Configure(builder => {
-            var colors = builder.Colors(ResolveThemeMode(topology));
+            var colors = builder.Colors(ResolveThemeMode(topology).ToChartThemeMode());
             if (topology.Accent.HasValue) colors.Accent = topology.Accent.Value;
             if (topology.Transparent || topology.HasPanel) colors.Background = Color.Transparent;
         });

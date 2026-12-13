@@ -25,7 +25,7 @@ internal static partial class BgInfoWidgetRenderer {
         var theme = style.CreateTheme(ChartColor.Transparent);
         switch (result.Artifact.Model) {
             case TopologyChart topology:
-                topology.WithViewport(w, h, 12).WithTheme(theme, style.Mode);
+                topology.Viewport(new TopologyViewport(w, h, 12)).Theme(theme).ThemeMode(style.Mode.ToChartThemeMode());
                 return topology.ToRgbaImage(new TopologyRenderOptions {
                     IncludeTitle = false,
                     IncludeLegend = false,
@@ -33,11 +33,11 @@ internal static partial class BgInfoWidgetRenderer {
                     CanvasSurfaceStyle = TopologyCanvasSurfaceStyle.Plain,
                     EdgeCornerStyle = TopologyEdgeCornerStyle.Rounded,
                     EdgeCornerRadius = 8,
-                    PngOutputScale = scale
+                    RasterScale = scale
                 });
             case Chart chart:
-                chart.WithSize(w, h).WithTheme(theme, style.Mode).WithTransparentBackground().WithHeader(false)
-                    .WithCard(false).WithPlotBackground(false).WithPngOutputScale(scale);
+                chart.Size(w, h).Theme(theme).ThemeMode(style.Mode.ToChartThemeMode()).TransparentBackground().ShowHeader(false)
+                    .ShowCard(false).ShowPlotBackground(false).Raster(raster => raster.OutputScale(scale));
                 return chart.ToRgbaImage();
             default:
                 // Other families keep their own appearance and natural size; fit them without distortion.

@@ -24,7 +24,7 @@ public class CmdletNewBGInfoChart : PSCmdlet {
 
     /// <para>Shared Light or Dark chart palette and typography. Explicit chart colors and host text styles take precedence.</para>
     [Parameter]
-    public VisualThemeMode ThemeMode { get; set; } = VisualThemeMode.Light;
+    public BgInfoThemeMode ThemeMode { get; set; } = BgInfoThemeMode.Light;
 
     /// <para>Single value to append.</para>
     [Parameter(ParameterSetName = "Single")]

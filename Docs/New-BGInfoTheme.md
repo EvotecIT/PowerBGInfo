@@ -11,7 +11,7 @@ Creates a wallpaper theme: text, panel, status and backdrop colors plus spacing 
 ## SYNTAX
 ### __AllParameterSets
 ```powershell
-New-BGInfoTheme [[-Preset] <BgInfoThemePreset>] [-Mode <VisualThemeMode>] [-Accent <Object>] [-SecondaryAccent <Object>] [-Scale <double>] [-FontFamilyName <string>] [-Surface <Object>] [-CornerRadius <double>] [<CommonParameters>]
+New-BGInfoTheme [[-Preset] <BgInfoThemePreset>] [-Mode <BgInfoThemeMode>] [-Accent <Object>] [-SecondaryAccent <Object>] [-Scale <double>] [-FontFamilyName <string>] [-Surface <Object>] [-CornerRadius <double>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -84,7 +84,7 @@ Accept wildcard characters: False
 Light or Dark variant.
 
 ```yaml
-Type: VisualThemeMode
+Type: BgInfoThemeMode
 Parameter Sets: __AllParameterSets
 Aliases: ThemeMode
 Possible values: Light, Dark

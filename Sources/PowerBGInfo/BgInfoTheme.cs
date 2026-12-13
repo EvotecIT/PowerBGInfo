@@ -6,6 +6,19 @@ using Color = ChartForgeX.Primitives.ChartColor;
 
 namespace PowerBGInfo;
 
+/// <summary>Light and dark wallpaper modes accepted by commands and saved configurations.</summary>
+public enum BgInfoThemeMode {
+    /// <summary>Use the light palette.</summary>
+    Light = 0,
+    /// <summary>Use the dark palette.</summary>
+    Dark = 1
+}
+
+internal static class BgInfoThemeModeExtensions {
+    internal static ChartForgeX.ThemeMode ToChartThemeMode(this BgInfoThemeMode mode) =>
+        mode == BgInfoThemeMode.Dark ? ChartForgeX.ThemeMode.Dark : ChartForgeX.ThemeMode.Light;
+}
+
 /// <summary>Named wallpaper looks. Every preset has a light and a dark variant.</summary>
 public enum BgInfoThemePreset {
     /// <summary>Neutral slate with a blue accent and a faint grid.</summary>
@@ -38,7 +51,7 @@ public sealed class BgInfoTheme {
     /// <summary>The preset this theme was created from.</summary>
     public BgInfoThemePreset Preset { get; set; }
     /// <summary>Light or dark variant.</summary>
-    public VisualThemeMode Mode { get; set; } = VisualThemeMode.Dark;
+    public BgInfoThemeMode Mode { get; set; } = BgInfoThemeMode.Dark;
     /// <summary>Multiplier for type, padding, radius and margins. Use larger values on high-DPI screens.</summary>
     public double Scale {
         get => _scale;
@@ -147,10 +160,10 @@ public sealed class BgInfoTheme {
     /// <param name="mode">Light or dark variant.</param>
     /// <param name="accent">Optional accent that replaces the preset accent.</param>
     /// <param name="scale">Multiplier for type and spacing.</param>
-    public static BgInfoTheme Create(BgInfoThemePreset preset, VisualThemeMode mode = VisualThemeMode.Dark, Color? accent = null, double scale = 1d) {
+    public static BgInfoTheme Create(BgInfoThemePreset preset, BgInfoThemeMode mode = BgInfoThemeMode.Dark, Color? accent = null, double scale = 1d) {
         if (!Enum.IsDefined(typeof(BgInfoThemePreset), preset)) throw new ArgumentOutOfRangeException(nameof(preset), preset, "Unknown theme preset.");
-        if (!Enum.IsDefined(typeof(VisualThemeMode), mode)) throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown theme mode.");
-        var dark = mode == VisualThemeMode.Dark;
+        if (!Enum.IsDefined(typeof(BgInfoThemeMode), mode)) throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown theme mode.");
+        var dark = mode == BgInfoThemeMode.Dark;
         var theme = new BgInfoTheme {
             Preset = preset,
             Mode = mode,

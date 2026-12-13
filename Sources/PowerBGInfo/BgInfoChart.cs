@@ -108,7 +108,7 @@ public sealed class BgInfoChart {
         return copy;
     }
 
-    private VisualThemeMode _themeMode = VisualThemeMode.Light;
+    private BgInfoThemeMode _themeMode = BgInfoThemeMode.Light;
     private int? _titleFontWeight;
     private TextDecorationStyle? _titleUnderlineStyle;
     private TextDecorationStyle? _titleStrikethroughStyle;
@@ -126,10 +126,10 @@ public sealed class BgInfoChart {
     /// <summary>Chart kind.</summary>
     public BgInfoChartKind Kind { get; set; } = BgInfoChartKind.Sparkline;
     /// <summary>Shared light or dark theme used for chart geometry, palette, and typography. Explicit colors and host text styles take precedence.</summary>
-    public VisualThemeMode ThemeMode {
+    public BgInfoThemeMode ThemeMode {
         get => _themeMode;
         set {
-            if (!System.Enum.IsDefined(typeof(VisualThemeMode), value)) throw new System.ArgumentOutOfRangeException(nameof(value), value, "Unknown theme mode.");
+            if (!System.Enum.IsDefined(typeof(BgInfoThemeMode), value)) throw new System.ArgumentOutOfRangeException(nameof(value), value, "Unknown theme mode.");
             _themeMode = value;
         }
     }
