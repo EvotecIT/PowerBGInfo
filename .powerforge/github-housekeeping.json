@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/EvotecIT/PSPublishModule/34edcdbb84469b623bb225cc16835106886da170/Schemas/github.housekeeping.schema.json",
+  "$schema": "https://raw.githubusercontent.com/EvotecIT/PSPublishModule/de4e3464a3affeeb545b453fa65c2867181c4759/Schemas/github.housekeeping.schema.json",
   "Repository": "EvotecIT/PowerBGInfo",
   "TokenEnvName": "GITHUB_TOKEN",
   "Artifacts": {
