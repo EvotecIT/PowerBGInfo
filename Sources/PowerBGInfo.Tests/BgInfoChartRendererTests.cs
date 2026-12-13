@@ -38,18 +38,18 @@ public class BgInfoChartRendererTests
     }
 
     [Theory]
-    [InlineData(VisualThemeMode.Light)]
-    [InlineData(VisualThemeMode.Dark)]
-    public void ChartThemeUsesSharedRolesAndPreservesExplicitHostColors(VisualThemeMode mode)
+    [InlineData(BgInfoThemeMode.Light)]
+    [InlineData(BgInfoThemeMode.Dark)]
+    public void ChartThemeUsesSharedRolesAndPreservesExplicitHostColors(BgInfoThemeMode mode)
     {
         var chart = new BgInfoChart { Kind = BgInfoChartKind.Donut, ThemeMode = mode };
         var values = new[] { 42d, 58d };
-        var tokens = mode == VisualThemeMode.Light ? VisualDesignTokens.GraphiteLight() : VisualDesignTokens.GraphiteDark();
+        var tokens = mode == BgInfoThemeMode.Light ? VisualDesignTokens.GraphiteLight() : VisualDesignTokens.GraphiteDark();
         var configuration = new BgInfoConfiguration();
 
         var rendered = BgInfoChartRenderer.BuildChartForgeXChart(chart, values, configuration, 320, 180);
 
-        Assert.Equal(tokens.Palette, rendered.Options.Theme.Resolve(mode).Palette);
+        Assert.Equal(tokens.Palette, rendered.Options.Theme.Resolve(rendered.Options.ThemeMode).Palette);
         Assert.Equal(tokens.Foreground, rendered.Options.TitleStyle.Color);
         Assert.Null(rendered.Options.DataLabelStyle.Color);
         Assert.Equal(VisualTheme.Graphite().Typography.LegendSize, rendered.Options.Theme.Typography.LegendSize);
@@ -58,7 +58,7 @@ public class BgInfoChartRendererTests
         configuration.ValueColor = ChartColors.Cyan;
         chart.Palette = new[] { ChartColors.Red, ChartColors.Green };
         rendered = BgInfoChartRenderer.BuildChartForgeXChart(chart, values, configuration, 320, 180);
-        Assert.Equal(chart.Palette, rendered.Options.Theme.Resolve(mode).Palette);
+        Assert.Equal(chart.Palette, rendered.Options.Theme.Resolve(rendered.Options.ThemeMode).Palette);
         Assert.Equal(ChartColors.Gold, rendered.Options.TitleStyle.Color);
         Assert.Equal(ChartColors.Cyan, rendered.Options.DataLabelStyle.Color);
     }
@@ -109,9 +109,9 @@ public class BgInfoChartRendererTests
     }
 
     [Theory]
-    [InlineData(VisualThemeMode.Light)]
-    [InlineData(VisualThemeMode.Dark)]
-    public void InheritedChartFontsReachPreparedTextAndNativeHeaders(VisualThemeMode mode)
+    [InlineData(BgInfoThemeMode.Light)]
+    [InlineData(BgInfoThemeMode.Dark)]
+    public void InheritedChartFontsReachPreparedTextAndNativeHeaders(BgInfoThemeMode mode)
     {
         var chart = new BgInfoChart {
             Title = "Memory working set",
@@ -123,7 +123,7 @@ public class BgInfoChartRendererTests
             Height = 180
         };
         var configuration = new BgInfoConfiguration();
-        var tokens = mode == VisualThemeMode.Light ? VisualDesignTokens.GraphiteLight() : VisualDesignTokens.GraphiteDark();
+        var tokens = mode == BgInfoThemeMode.Light ? VisualDesignTokens.GraphiteLight() : VisualDesignTokens.GraphiteDark();
         Assert.Equal("Calibri", configuration.FontFamilyName); // Classic entries retain their default.
         Assert.Equal("Calibri", configuration.ValueFontFamilyName);
         var plot = BgInfoChartRenderer.BuildChartForgeXChart(chart, chart.Values, configuration, 320, 180);
@@ -234,7 +234,7 @@ public class BgInfoChartRendererTests
 
         Assert.Equal(ChartColors.Gold, rendered.Options.TitleStyle.Color);
         Assert.Equal("Consolas", rendered.Options.TitleStyle.FontFamily);
-        Assert.Equal("800", rendered.Options.TitleStyle.FontWeight);
+        Assert.Equal(800, rendered.Options.TitleStyle.FontWeight);
         Assert.True(rendered.Options.TitleStyle.Italic);
         Assert.Equal(TextDecorationStyle.Double, rendered.Options.TitleStyle.UnderlineStyle);
         Assert.Equal(TextDecorationStyle.Dashed, rendered.Options.TitleStyle.StrikethroughStyle);
@@ -249,7 +249,7 @@ public class BgInfoChartRendererTests
                  }) {
             Assert.Equal(ChartColors.Cyan, style.Color);
             Assert.Equal("Consolas", style.FontFamily);
-            Assert.Equal("300", style.FontWeight);
+            Assert.Equal(300, style.FontWeight);
             Assert.True(style.Italic);
             Assert.Equal(TextDecorationStyle.Wavy, style.UnderlineStyle);
             Assert.Equal(TextDecorationStyle.Dotted, style.StrikethroughStyle);

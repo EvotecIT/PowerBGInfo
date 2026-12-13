@@ -623,7 +623,7 @@ public static partial class BgInfoConfigurationJson {
             Id = model.Id ?? string.Empty,
             Title = model.Title ?? string.Empty
         };
-        ApplyEnum<VisualThemeMode>(model.ThemeMode, value => chart.ThemeMode = value);
+        ApplyEnum<BgInfoThemeMode>(model.ThemeMode, value => chart.ThemeMode = value);
 
         if (!string.IsNullOrWhiteSpace(model.Kind)) {
             if (!TryParseDefinedEnumName(model.Kind, out BgInfoChartKind kind)) {
@@ -755,7 +755,7 @@ public static partial class BgInfoConfigurationJson {
         ApplyEnum<TopologyNodeDisplayMode>(model.NodeDisplayMode, value => topology.NodeDisplayMode = value);
         ApplyEnum<TopologyVisualStyle>(model.VisualStyle, value => topology.VisualStyle = value);
         ApplyEnum<TopologyCanvasSurfaceStyle>(model.CanvasSurfaceStyle, value => topology.CanvasSurfaceStyle = value);
-        ApplyEnum<VisualThemeMode>(model.Theme, value => topology.Theme = value.ToString());
+        ApplyEnum<BgInfoThemeMode>(model.Theme, value => topology.Theme = value.ToString());
         if (!string.IsNullOrWhiteSpace(model.Accent) && BgInfoColorParser.TryParse(model.Accent!, out var accent)) topology.Accent = accent;
         if (!string.IsNullOrWhiteSpace(model.FontFamilyName)) topology.FontFamilyName = model.FontFamilyName;
         if (model.Transparent.HasValue) {
@@ -827,7 +827,7 @@ public static partial class BgInfoConfigurationJson {
             group.Symbol = model.Symbol;
         }
         if (!string.IsNullOrWhiteSpace(model.Color)) {
-            group.Color = model.Color;
+            ApplyColor(model.Color, color => group.Color = color);
         }
         return group;
     }
@@ -850,7 +850,7 @@ public static partial class BgInfoConfigurationJson {
             node.Badge = model.Badge;
         }
         if (!string.IsNullOrWhiteSpace(model.Color)) {
-            node.Color = model.Color;
+            ApplyColor(model.Color, color => node.Color = color);
         }
         return node;
     }
@@ -870,7 +870,7 @@ public static partial class BgInfoConfigurationJson {
             edge.Label = model.Label;
         }
         if (!string.IsNullOrWhiteSpace(model.Color)) {
-            edge.Color = model.Color;
+            ApplyColor(model.Color, color => edge.Color = color);
         }
         return edge;
     }
@@ -883,7 +883,7 @@ public static partial class BgInfoConfigurationJson {
         Width = group.Width,
         Height = group.Height,
         Symbol = group.Symbol,
-        Color = group.Color
+        Color = group.Color?.ToCss()
     };
 
     private static BgInfoTopologyNodeFile MapNodeFile(TopologyNode node) => new() {
@@ -896,7 +896,7 @@ public static partial class BgInfoConfigurationJson {
         Symbol = node.Symbol,
         DisplayMode = node.DisplayMode?.ToString(),
         Badge = node.Badge,
-        Color = node.Color
+        Color = node.Color?.ToCss()
     };
 
     private static BgInfoTopologyEdgeFile MapEdgeFile(TopologyEdge edge) => new() {
@@ -908,7 +908,7 @@ public static partial class BgInfoConfigurationJson {
         Status = edge.Status.ToString(),
         Direction = edge.Direction.ToString(),
         Routing = edge.Routing.ToString(),
-        Color = edge.Color,
+        Color = edge.Color?.ToCss(),
         Muted = edge.IsMuted
     };
 
@@ -921,7 +921,7 @@ public static partial class BgInfoConfigurationJson {
             Title = model.Title ?? "PowerBGInfo",
             Subtitle = model.Subtitle ?? "Desktop background insights for Windows and PowerShell"
         };
-        ApplyEnum<VisualThemeMode>(model.ThemeMode, value => visual.ThemeMode = value);
+        ApplyEnum<BgInfoThemeMode>(model.ThemeMode, value => visual.ThemeMode = value);
         visual.StatusColors = MapStatusColors(model.StatusOk, model.StatusWarning, model.StatusCritical, model.StatusInfo, visual.ThemeMode);
 
         ApplyEnum<BgInfoVisualCanvasTemplate>(model.Template, value => visual.Template = value);

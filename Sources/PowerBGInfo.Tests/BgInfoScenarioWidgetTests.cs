@@ -137,7 +137,7 @@ public class BgInfoScenarioWidgetTests
         var expected = trimmed ? new[] { "Apr" } : new[] { "1", "2", "Mar", "Apr" };
 
         var rendered = BgInfoChartRenderer.BuildChartForgeXChart(chart, retained, new BgInfoConfiguration(), 520, 220);
-        Assert.Equal(expected, rendered.Options.XAxisLabels.Select(label => label.Text));
+        Assert.Equal(expected, rendered.Options.XAxis.Labels.Select(label => label.Text));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public class BgInfoScenarioWidgetTests
 
         var rendered = BgInfoChartRenderer.BuildChartForgeXChart(chart, new[] { 41d, 47, 52 }, new BgInfoConfiguration(), 520, 220);
 
-        Assert.Equal(100, rendered.Options.YAxis.Maximum);
+        Assert.Equal(100, rendered.Options.YAxis.Max);
     }
 
     [Theory]
@@ -159,8 +159,8 @@ public class BgInfoScenarioWidgetTests
 
         var rendered = BgInfoChartRenderer.BuildChartForgeXChart(chart, new[] { first, peak, third }, new BgInfoConfiguration(), 520, 220);
 
-        Assert.Equal(minimum, rendered.Options.YAxis.Minimum);
-        Assert.True(rendered.Options.YAxis.Maximum - peak >= (peak - minimum) * 0.18 - 0.001);
+        Assert.Equal(minimum, rendered.Options.YAxis.Min);
+        Assert.True(rendered.Options.YAxis.Max - peak >= (peak - minimum) * 0.18 - 0.001);
     }
 
     [Fact]
@@ -171,8 +171,8 @@ public class BgInfoScenarioWidgetTests
             var chart = new BgInfoChart { Kind = BgInfoChartKind.Bar, ShowDataLabels = true, Maximum = maximum };
             var rendered = BgInfoChartRenderer.BuildChartForgeXChart(chart, new[] { -5d, 10 }, new BgInfoConfiguration(), 520, 220);
 
-            Assert.Equal(-5, rendered.Options.YAxis.Minimum);
-            Assert.True(rendered.Options.YAxis.Maximum > 10);
+            Assert.Equal(-5, rendered.Options.YAxis.Min);
+            Assert.True(rendered.Options.YAxis.Max > 10);
         }
     }
 
@@ -257,9 +257,9 @@ public class BgInfoScenarioWidgetTests
     }
 
     [Theory]
-    [InlineData(VisualThemeMode.Light)]
-    [InlineData(VisualThemeMode.Dark)]
-    public void CalendarZeroDaysGetANeutralCellAndTheBusiestDayTheFullColor(VisualThemeMode mode)
+    [InlineData(BgInfoThemeMode.Light)]
+    [InlineData(BgInfoThemeMode.Dark)]
+    public void CalendarZeroDaysGetANeutralCellAndTheBusiestDayTheFullColor(BgInfoThemeMode mode)
     {
         var accent = ChartColor.FromHex("#2F6FEB");
         var widget = new BgInfoCalendarHeatmapWidget { ThemeMode = mode, Color = accent };

@@ -50,7 +50,7 @@ public class BgInfoWidgetTests
     {
         widget.BackgroundColor = Panel;
         widget.Title = "Panel";
-        widget.ThemeMode = VisualThemeMode.Dark;
+        widget.ThemeMode = BgInfoThemeMode.Dark;
 
         using var rendered = BgInfoWidgetRenderer.Render(widget, new BgInfoConfiguration(), 480, 260);
         var pixels = rendered.ToRgbaImage();
@@ -177,10 +177,10 @@ public class BgInfoWidgetTests
     {
         var chart = new BgInfoChart {
             Kind = BgInfoChartKind.ProgressBar,
-            ThemeMode = VisualThemeMode.Dark,
+            ThemeMode = BgInfoThemeMode.Dark,
             Threshold = new BgInfoThreshold { Warning = 80, Critical = 90 }
         };
-        var defaults = BgInfoStatusColors.Default(VisualThemeMode.Dark);
+        var defaults = BgInfoStatusColors.Default(BgInfoThemeMode.Dark);
 
         var palette = BgInfoChartRenderer.ResolvePalette(chart, new double[] { 40, 85, 95 });
 

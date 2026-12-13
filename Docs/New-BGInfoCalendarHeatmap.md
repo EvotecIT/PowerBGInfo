@@ -11,12 +11,12 @@ Creates a calendar heatmap panel: one cell per day, darker for larger values.
 ## SYNTAX
 ### Objects (Default)
 ```powershell
-New-BGInfoCalendarHeatmap [-InputObject <Object>] [-DateProperty <string>] [-ValueProperty <string>] [-Color <Object>] [-FirstDayOfWeek <DayOfWeek>] [-ShowLegend] [-Title <string>] [-Note <string>] [-Id <string>] [-Width <int>] [-Height <int>] [-Region <BgInfoRegion>] [-Anchor <BgInfoTextPosition>] [-OffsetX <int>] [-OffsetY <int>] [-PositionX <int>] [-PositionY <int>] [-ThemeMode <VisualThemeMode>] [-BackgroundColor <Object>] [-BorderColor <Object>] [-CornerRadius <double>] [-Padding <int>] [-TitleColor <Object>] [-TitleFontSize <float>] [-TitleFontWeight <int>] [-TitleTextCase <TextCaseTransform>] [-TextColor <Object>] [-MutedColor <Object>] [-Accent <Object>] [-FontFamilyName <string>] [-Scale <double>] [<CommonParameters>]
+New-BGInfoCalendarHeatmap [-InputObject <Object>] [-DateProperty <string>] [-ValueProperty <string>] [-Color <Object>] [-FirstDayOfWeek <DayOfWeek>] [-ShowLegend] [-Title <string>] [-Note <string>] [-Id <string>] [-Width <int>] [-Height <int>] [-Region <BgInfoRegion>] [-Anchor <BgInfoTextPosition>] [-OffsetX <int>] [-OffsetY <int>] [-PositionX <int>] [-PositionY <int>] [-ThemeMode <BgInfoThemeMode>] [-BackgroundColor <Object>] [-BorderColor <Object>] [-CornerRadius <double>] [-Padding <int>] [-TitleColor <Object>] [-TitleFontSize <float>] [-TitleFontWeight <int>] [-TitleTextCase <TextCaseTransform>] [-TextColor <Object>] [-MutedColor <Object>] [-Accent <Object>] [-FontFamilyName <string>] [-Scale <double>] [<CommonParameters>]
 ```
 
 ### Data
 ```powershell
-New-BGInfoCalendarHeatmap -Data <IDictionary> [-Color <Object>] [-FirstDayOfWeek <DayOfWeek>] [-ShowLegend] [-Title <string>] [-Note <string>] [-Id <string>] [-Width <int>] [-Height <int>] [-Region <BgInfoRegion>] [-Anchor <BgInfoTextPosition>] [-OffsetX <int>] [-OffsetY <int>] [-PositionX <int>] [-PositionY <int>] [-ThemeMode <VisualThemeMode>] [-BackgroundColor <Object>] [-BorderColor <Object>] [-CornerRadius <double>] [-Padding <int>] [-TitleColor <Object>] [-TitleFontSize <float>] [-TitleFontWeight <int>] [-TitleTextCase <TextCaseTransform>] [-TextColor <Object>] [-MutedColor <Object>] [-Accent <Object>] [-FontFamilyName <string>] [-Scale <double>] [<CommonParameters>]
+New-BGInfoCalendarHeatmap -Data <IDictionary> [-Color <Object>] [-FirstDayOfWeek <DayOfWeek>] [-ShowLegend] [-Title <string>] [-Note <string>] [-Id <string>] [-Width <int>] [-Height <int>] [-Region <BgInfoRegion>] [-Anchor <BgInfoTextPosition>] [-OffsetX <int>] [-OffsetY <int>] [-PositionX <int>] [-PositionY <int>] [-ThemeMode <BgInfoThemeMode>] [-BackgroundColor <Object>] [-BorderColor <Object>] [-CornerRadius <double>] [-Padding <int>] [-TitleColor <Object>] [-TitleFontSize <float>] [-TitleFontWeight <int>] [-TitleTextCase <TextCaseTransform>] [-TextColor <Object>] [-MutedColor <Object>] [-Accent <Object>] [-FontFamilyName <string>] [-Scale <double>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -421,7 +421,7 @@ Accept wildcard characters: False
 Light or Dark content.
 
 ```yaml
-Type: VisualThemeMode
+Type: BgInfoThemeMode
 Parameter Sets: Objects, Data
 Aliases: None
 Possible values: Light, Dark

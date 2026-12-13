@@ -66,7 +66,7 @@ public sealed class CmdletNewBGInfoTopologyEdge : PSCmdlet {
             edge.Label = Label;
         }
         if (!string.IsNullOrWhiteSpace(Color)) {
-            edge.Color = Color;
+            edge.Color = PowerShellColorConverter.ConvertRequired(Color, nameof(Color));
         }
 
         WriteObject(edge);

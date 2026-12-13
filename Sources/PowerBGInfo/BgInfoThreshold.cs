@@ -39,8 +39,8 @@ public sealed class BgInfoStatusColors {
     public Color Info { get; set; }
 
     /// <summary>Default status colors tuned for a light or dark backdrop.</summary>
-    public static BgInfoStatusColors Default(VisualThemeMode mode) {
-        var dark = mode == VisualThemeMode.Dark;
+    public static BgInfoStatusColors Default(BgInfoThemeMode mode) {
+        var dark = mode == BgInfoThemeMode.Dark;
         return new BgInfoStatusColors {
             Ok = Color.FromHex(dark ? "#34D399" : "#059669"),
             Warning = Color.FromHex(dark ? "#FBBF24" : "#D97706"),
@@ -85,7 +85,7 @@ public sealed class BgInfoThreshold {
     }
 
     /// <summary>Evaluates a value and returns its status color, or null when no threshold is set.</summary>
-    public Color? ResolveColor(double value, VisualThemeMode mode) {
+    public Color? ResolveColor(double value, BgInfoThemeMode mode) {
         var status = Evaluate(value);
         return (Colors ?? BgInfoStatusColors.Default(mode)).Resolve(status);
     }
@@ -106,12 +106,12 @@ public sealed class BgInfoThreshold {
 
     internal BgInfoThreshold Clone() => new() { Warning = Warning, Critical = Critical, Direction = Direction, Colors = Colors?.Clone() };
 
-    internal static VisualStatus ToVisualStatus(BgInfoStatus status) => status switch {
-        BgInfoStatus.Ok => VisualStatus.Positive,
-        BgInfoStatus.Warning => VisualStatus.Warning,
-        BgInfoStatus.Critical => VisualStatus.Negative,
-        BgInfoStatus.Info => VisualStatus.Info,
-        _ => VisualStatus.None
+    internal static ChartForgeX.Tone ToTone(BgInfoStatus status) => status switch {
+        BgInfoStatus.Ok => ChartForgeX.Tone.Success,
+        BgInfoStatus.Warning => ChartForgeX.Tone.Warning,
+        BgInfoStatus.Critical => ChartForgeX.Tone.Danger,
+        BgInfoStatus.Info => ChartForgeX.Tone.Info,
+        _ => ChartForgeX.Tone.None
     };
 
     private bool Crosses(double value, double threshold) =>

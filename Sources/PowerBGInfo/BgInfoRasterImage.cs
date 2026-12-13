@@ -55,7 +55,7 @@ public sealed class BgInfoRasterImage : IDisposable {
     public void Save(string filePath) {
         if (filePath == null) throw new ArgumentNullException(nameof(filePath));
         if (Path.GetExtension(filePath).Equals(".gif", StringComparison.OrdinalIgnoreCase)) {
-            BgInfoImageOutput.Write(filePath, _composition.ToImage().ToGif());
+            BgInfoImageOutput.Write(filePath, _composition.ToRgbaImage().ToGif());
             return;
         }
 
@@ -70,7 +70,7 @@ public sealed class BgInfoRasterImage : IDisposable {
     internal void Resize(int width, int height, VisualCanvasImageFit fit) {
         if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width), width, "Image width must be positive.");
         if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height), height, "Image height must be positive.");
-        var source = _composition.ToImage();
+        var source = _composition.ToRgbaImage();
         _composition = ImageComposition.CreateTransparent(width, height)
             .DrawImage(source, 0, 0, width, height, fit);
     }
@@ -138,7 +138,7 @@ public sealed class BgInfoRasterImage : IDisposable {
     }
 
     /// <summary>Returns a copy of the current pixels.</summary>
-    public RgbaImage ToRgbaImage() => _composition.ToImage();
+    public RgbaImage ToRgbaImage() => _composition.ToRgbaImage();
 
     /// <inheritdoc />
     public void Dispose() {

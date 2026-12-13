@@ -27,26 +27,26 @@ internal static partial class BgInfoWidgetRenderer {
         // The panel owns the frame. Without a card, the status bar runs the full body height
         // (the carded status bar is shorter than the card, see design.md), and the left inset clears it.
         var card = MetricCard.Create()
-            .WithTheme(style.CreateTheme(palette: style.StatusBlockPalette(status == BgInfoStatus.Info)), style.Mode)
-            .WithTransparentBackground()
-            .WithCard(false)
-            .WithSize(w, h)
-            .WithPadding(padding / widget.Scale + (status == BgInfoStatus.None ? 0 : 12), padding / widget.Scale, padding / widget.Scale, padding / widget.Scale)
-            .WithPngOutputScale(scale)
-            .WithMetric(widget.Label, widget.Value);
-        if (!string.IsNullOrWhiteSpace(widget.Unit)) card.WithUnit(widget.Unit);
-        if (!string.IsNullOrWhiteSpace(widget.Trend)) card.WithTrend(widget.Trend);
-        if (!string.IsNullOrWhiteSpace(widget.Caption)) card.WithCaption(widget.Caption);
+            .Theme(style.CreateTheme(palette: style.StatusBlockPalette(status == BgInfoStatus.Info))).ThemeMode(style.Mode.ToChartThemeMode())
+            .TransparentBackground()
+            .ShowCard(false)
+            .Size(w, h)
+            .Padding(padding / widget.Scale + (status == BgInfoStatus.None ? 0 : 12), padding / widget.Scale, padding / widget.Scale, padding / widget.Scale)
+            .RasterScale(scale)
+            .Metric(widget.Label, widget.Value);
+        if (!string.IsNullOrWhiteSpace(widget.Unit)) card.Unit(widget.Unit);
+        if (!string.IsNullOrWhiteSpace(widget.Trend)) card.Trend(widget.Trend);
+        if (!string.IsNullOrWhiteSpace(widget.Caption)) card.Caption(widget.Caption);
         // The top-right badge overlaps the inline history chart and the top-left badge triggers
         // label leader lines in compact cards (see design.md), so the badge is shown without history only.
-        if (!string.IsNullOrWhiteSpace(widget.Symbol) && widget.History.Count == 0) card.WithSymbol(widget.Symbol);
-        if (status != BgInfoStatus.None) card.WithStatus(BgInfoThreshold.ToVisualStatus(status));
+        if (!string.IsNullOrWhiteSpace(widget.Symbol) && widget.History.Count == 0) card.Symbol(widget.Symbol);
+        if (status != BgInfoStatus.None) card.Tone(BgInfoThreshold.ToTone(status));
         if (widget.History.Count > 0) {
             var color = statusColor ?? style.Accent;
             if (widget.HistoryKind == BgInfoMetricHistoryKind.Bars) {
-                card.WithMiniBars(widget.History, minimum: 0, maximum: widget.HistoryMaximum, color: color, mutedColor: BgInfoWidgetStyle.WithAlpha(style.Muted, 70));
+                card.MiniBars(widget.History, minimum: 0, maximum: widget.HistoryMaximum, color: color, mutedColor: BgInfoWidgetStyle.WithAlpha(style.Muted, 70));
             } else {
-                card.WithMiniSparkline(widget.History, minimum: 0, maximum: widget.HistoryMaximum, color: color, fillColor: BgInfoWidgetStyle.WithAlpha(color, 46));
+                card.MiniSparkline(widget.History, minimum: 0, maximum: widget.HistoryMaximum, color: color, fillColor: BgInfoWidgetStyle.WithAlpha(color, 46));
             }
         }
 
@@ -57,19 +57,19 @@ internal static partial class BgInfoWidgetRenderer {
         if (!CanRenderRowsDirectly(widget, width, height, outputScale)) return RenderBatchedRows(widget, style, width, height);
         var (w, h, scale) = Density(widget, width, height);
         var table = ChartTable.Create()
-            .WithTheme(style.CreateTheme(palette: style.StatusBlockPalette(showsInfo: true)), style.Mode)
-            .WithTransparentBackground()
-            .WithCard(false)
-            .WithSize(w, h)
-            .WithPadding(BlockInset)
-            .WithPngOutputScale(outputScale ?? scale)
-            .WithDenseMode(widget.Dense)
-            .WithHeader(widget.ShowHeader)
-            .WithRowStriping(widget.RowStriping);
+            .Theme(style.CreateTheme(palette: style.StatusBlockPalette(showsInfo: true))).ThemeMode(style.Mode.ToChartThemeMode())
+            .TransparentBackground()
+            .ShowCard(false)
+            .Size(w, h)
+            .Padding(BlockInset)
+            .RasterScale(outputScale ?? scale)
+            .Dense(widget.Dense)
+            .ShowHeader(widget.ShowHeader)
+            .RowStriping(widget.RowStriping);
         AddTableColumns(columnSource ?? widget, table, w);
         foreach (var row in widget.Rows) table.AddRow(row.Cast<object?>().ToArray());
         if (!string.IsNullOrWhiteSpace(widget.StatusColumn)) {
-            table.WithStatusColumn(widget.StatusColumn!);
+            table.StatusColumn(widget.StatusColumn!);
             ApplyStatusMap(widget, table);
         }
         return table.RenderRgba();
@@ -82,7 +82,7 @@ internal static partial class BgInfoWidgetRenderer {
             ? -1
             : widget.Columns.FindIndex(name => string.Equals(name, widget.StatusColumn, StringComparison.OrdinalIgnoreCase));
         if (status < 0) {
-            table.WithColumns(widget.Columns.ToArray());
+            table.Columns(widget.Columns.ToArray());
             return;
         }
         var weights = new double[widget.Columns.Count];
@@ -106,8 +106,8 @@ internal static partial class BgInfoWidgetRenderer {
         if (column < 0) return;
         for (var index = 0; index < widget.Rows.Count; index++) {
             if (!widget.StatusMap.TryGetValue(widget.Rows[index][column]?.Trim() ?? string.Empty, out var status)) continue;
-            var visual = BgInfoThreshold.ToVisualStatus(status);
-            table.ConfigureRow(index, row => row.Cells[column].Status = visual);
+            var visual = BgInfoThreshold.ToTone(status);
+            table.UpdateRow(index, row => row.Cells[column].Tone = visual);
         }
     }
 
@@ -115,32 +115,32 @@ internal static partial class BgInfoWidgetRenderer {
         if (!CanRenderRowsDirectly(widget, width, height, outputScale)) return RenderBatchedRows(widget, style, width, height);
         var (w, h, scale) = Density(widget, width, height);
         var list = ChartList.Create()
-            .WithTheme(style.CreateTheme(palette: style.StatusBlockPalette(widget.Items.Any(item => item.Status == BgInfoStatus.Info))), style.Mode)
-            .WithTransparentBackground()
-            .WithCard(false)
-            .WithSize(w, h)
-            .WithPadding(BlockInset)
-            .WithPngOutputScale(outputScale ?? scale)
-            .WithDenseMode(widget.Dense);
+            .Theme(style.CreateTheme(palette: style.StatusBlockPalette(widget.Items.Any(item => item.Status == BgInfoStatus.Info)))).ThemeMode(style.Mode.ToChartThemeMode())
+            .TransparentBackground()
+            .ShowCard(false)
+            .Size(w, h)
+            .Padding(BlockInset)
+            .RasterScale(outputScale ?? scale)
+            .Dense(widget.Dense);
         foreach (var item in widget.Items) {
             if (item.Checked.HasValue) {
                 list.AddCheckItem(item.Text, item.Checked.Value, item.Value);
             } else if (item.Status != BgInfoStatus.None) {
-                list.AddStatusItem(item.Text, BgInfoThreshold.ToVisualStatus(item.Status), item.Value);
+                list.AddStatusItem(item.Text, BgInfoThreshold.ToTone(item.Status), item.Value);
             } else {
                 list.AddItem(item.Text, item.Value);
             }
         }
 
         // Adding check items switches the marker, so the requested marker is applied last.
-        list.WithMarker(widget.Marker switch {
+        list.Marker(widget.Marker switch {
             BgInfoListMarker.Number => VisualListMarker.Number,
             BgInfoListMarker.Check => VisualListMarker.Check,
-            BgInfoListMarker.Status => VisualListMarker.Status,
+            BgInfoListMarker.Status => VisualListMarker.Tone,
             BgInfoListMarker.None => VisualListMarker.None,
             BgInfoListMarker.Bullet => VisualListMarker.Bullet,
             _ => widget.Items.Any(item => item.Checked.HasValue) ? VisualListMarker.Check
-                : widget.Items.Any(item => item.Status != BgInfoStatus.None) ? VisualListMarker.Status
+                : widget.Items.Any(item => item.Status != BgInfoStatus.None) ? VisualListMarker.Tone
                 : VisualListMarker.Bullet
         });
         return list.RenderRgba();
@@ -149,16 +149,16 @@ internal static partial class BgInfoWidgetRenderer {
     private static Chart CreateChart(BgInfoWidget widget, BgInfoWidgetStyle style, int width, int height, bool axes, double? renderScale = null) {
         var (w, h, scale) = renderScale.HasValue ? Density(width, height, renderScale.Value) : Density(widget, width, height);
         var chart = Chart.Create()
-            .WithSize(w, h)
-            .WithTheme(style.CreateTheme(ChartColor.Transparent), style.Mode)
-            .WithTransparentBackground()
-            .WithHeader(false)
-            .WithCard(false)
-            .WithPlotBackground(false)
-            .WithAxisLines(false)
-            .WithPadding(2, 2, 2, 2)
-            .WithPngOutputScale(scale);
-        if (!axes) chart.WithAxes(false);
+            .Size(w, h)
+            .Theme(style.CreateTheme(ChartColor.Transparent)).ThemeMode(style.Mode.ToChartThemeMode())
+            .TransparentBackground()
+            .ShowHeader(false)
+            .ShowCard(false)
+            .ShowPlotBackground(false)
+            .ShowAxisLines(false)
+            .Padding(2, 2, 2, 2)
+            .Raster(raster => raster.OutputScale(scale));
+        if (!axes) chart.Axes(false);
         return chart;
     }
 
@@ -174,13 +174,13 @@ internal static partial class BgInfoWidgetRenderer {
         var gridWidth = Math.Min(logicalWidth, (int)Math.Ceiling(56 + weeks * (Math.Floor(cell) + 4)));
         var gridPixels = (int)Math.Round(gridWidth * widget.Scale);
         var chart = CreateChart(widget, style, Math.Min(width, gridPixels), height, axes: true)
-            .WithLegend(widget.ShowLegend)
-            .ConfigureCalendar(calendar => {
+            .Legend(widget.ShowLegend)
+            .Calendar(calendar => {
                 calendar.FirstDayOfWeek = widget.FirstDayOfWeek;
                 calendar.CellSize = Math.Floor(cell);
                 calendar.MaximumCellSize = Math.Floor(cell);
             })
-            .WithHeatmapColorScale(CalendarScale(widget, style))
+            .Heatmap(heatmap => heatmap.ColorScale(CalendarScale(widget, style)))
             .AddCalendarHeatmap(widget.Title.Length > 0 ? widget.Title : "Calendar",
                 widget.Items.Select(item => new ChartCalendarHeatmapItem(item.Date.Date, item.Value)),
                 widget.Color ?? style.Accent);
@@ -190,7 +190,7 @@ internal static partial class BgInfoWidgetRenderer {
         var output = ImageComposition.CreateTransparent(width * 2, height * 2);
         var gridWidth2 = Math.Min(width, gridPixels) * 2;
         output.DrawImage(grid, (width * 2 - gridWidth2) / 2d, 0, gridWidth2, height * 2);
-        return output.ToImage();
+        return output.ToRgbaImage();
     }
 
     // Zero days get a visible neutral cell, distinct from both the lowest value and days with no data
@@ -199,7 +199,7 @@ internal static partial class BgInfoWidgetRenderer {
     internal static ChartColorScale CalendarScale(BgInfoCalendarHeatmapWidget widget, BgInfoWidgetStyle style) {
         var color = widget.Color ?? style.Accent;
         ChartColor Tint(byte alpha) => ChartColor.FromRgba(color.R, color.G, color.B, alpha);
-        var track = ChartColor.FromRgba(style.Muted.R, style.Muted.G, style.Muted.B, style.Mode == VisualThemeMode.Dark ? (byte)56 : (byte)44);
+        var track = ChartColor.FromRgba(style.Muted.R, style.Muted.G, style.Muted.B, style.Mode == BgInfoThemeMode.Dark ? (byte)56 : (byte)44);
         var values = widget.Items.GroupBy(item => item.Date.Date).Select(day => day.Sum(item => item.Value))
             .Where(value => value > 0).OrderBy(value => value).ToList();
         var stops = new List<ChartColorStop> { new(0, track) };
@@ -237,19 +237,19 @@ internal static partial class BgInfoWidgetRenderer {
         var grow = Math.Max(1, Math.Min(1.5, height / (natural * widget.Scale)));
         var renderScale = widget.Scale * grow;
         var chart = CreateChart(widget, style, width, height, axes: true, renderScale)
-            .WithLegend(widget.ShowLegend)
-            .WithDataLabels(true)
-            .WithStateCategories(categories)
-            .ConfigureXAxis(axis => axis.LabelFormatter = value => FormatTimelineTick(value, multiDay));
+            .Legend(widget.ShowLegend)
+            .DataLabels(true)
+            .StateCategories(categories)
+            .XAxis(axis => axis.LabelFormatter = value => FormatTimelineTick(value, multiDay));
         if (multiDay) {
             var ticks = TimelineDayTicks(first, last, width / renderScale);
-            chart.ConfigureXAxis(axis => {
+            chart.XAxis(axis => {
                 axis.LabelDensity = ChartLabelDensity.All;
                 axis.Labels.Clear();
                 foreach (var tick in ticks) axis.Labels.Add(new ChartAxisLabel(tick.ToOADate(), FormatTimelineDay(tick)));
             });
         }
-        if (widget.Now.HasValue) chart.WithGanttLaneNow(widget.Now.Value);
+        if (widget.Now.HasValue) chart.GanttLaneNow(widget.Now.Value);
         foreach (var lane in widget.Items.GroupBy(item => item.Lane.Trim(), StringComparer.OrdinalIgnoreCase)) {
             chart.AddGanttLane(lane.Key, lane.Select(item => new ChartGanttLaneItem(item.Start, item.End,
                 keys[NormalizeTimelineCategory(item.Category)],

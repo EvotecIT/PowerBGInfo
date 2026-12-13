@@ -236,7 +236,7 @@ public class CmdletNewBGInfo : PSCmdlet {
 
     /// <para>Light or dark variant when -Theme is a preset name.</para>
     [Parameter]
-    public ChartForgeX.Themes.VisualThemeMode ThemeMode { get; set; } = ChartForgeX.Themes.VisualThemeMode.Dark;
+    public BgInfoThemeMode ThemeMode { get; set; } = BgInfoThemeMode.Dark;
 
     /// <summary>Processes the BGInfo script block and generates the image.</summary>
     protected override void ProcessRecord() {

@@ -15,8 +15,8 @@ public class BgInfoThemeAndLayoutTests
     [InlineData(BgInfoThemePreset.Corporate)]
     public void EveryPresetHasReadableInkInBothModes(BgInfoThemePreset preset)
     {
-        var dark = BgInfoTheme.Create(preset, VisualThemeMode.Dark);
-        var light = BgInfoTheme.Create(preset, VisualThemeMode.Light);
+        var dark = BgInfoTheme.Create(preset, BgInfoThemeMode.Dark);
+        var light = BgInfoTheme.Create(preset, BgInfoThemeMode.Light);
 
         Assert.True(Luminance(dark.Ink) - Luminance(dark.BackdropColor) > 0.6, "Dark ink must stand out from the dark backdrop.");
         Assert.True(Luminance(light.BackdropColor) - Luminance(light.Ink) > 0.6, "Light ink must stand out from the light backdrop.");
@@ -28,7 +28,7 @@ public class BgInfoThemeAndLayoutTests
     public void ThemeAccentOverrideAndScaleApply()
     {
         var accent = ChartColor.FromHex("#FF00AA");
-        var theme = BgInfoTheme.Create(BgInfoThemePreset.Aurora, VisualThemeMode.Dark, accent, 2);
+        var theme = BgInfoTheme.Create(BgInfoThemePreset.Aurora, BgInfoThemeMode.Dark, accent, 2);
 
         Assert.Equal(accent, theme.Accent);
         Assert.Equal(34f, theme.FontSize);
@@ -40,7 +40,7 @@ public class BgInfoThemeAndLayoutTests
     [Fact]
     public void ThemeBackdropCarriesGradientPatternAndGlows()
     {
-        var theme = BgInfoTheme.Create(BgInfoThemePreset.Orchid, VisualThemeMode.Dark);
+        var theme = BgInfoTheme.Create(BgInfoThemePreset.Orchid, BgInfoThemeMode.Dark);
         var background = theme.CreateBackground(800, 600);
 
         Assert.Equal(800, background.Width);
@@ -70,17 +70,17 @@ public class BgInfoThemeAndLayoutTests
         Assert.Equal(BgInfoStatus.Warning, threshold.Evaluate(20));
         Assert.Equal(BgInfoStatus.Ok, threshold.Evaluate(50));
         Assert.Throws<ArgumentException>(() => new BgInfoThreshold { Warning = 10, Critical = 20, Direction = BgInfoThresholdDirection.Below }.Validate());
-        Assert.Null(new BgInfoThreshold().ResolveColor(50, VisualThemeMode.Dark));
+        Assert.Null(new BgInfoThreshold().ResolveColor(50, BgInfoThemeMode.Dark));
     }
 
     [Fact]
     public void ThresholdColorsComeFromTheGivenStatusColors()
     {
-        var colors = BgInfoTheme.Create(BgInfoThemePreset.Midnight, VisualThemeMode.Light).StatusColors;
+        var colors = BgInfoTheme.Create(BgInfoThemePreset.Midnight, BgInfoThemeMode.Light).StatusColors;
         var threshold = new BgInfoThreshold { Warning = 70, Critical = 90, Colors = colors };
 
-        Assert.Equal(colors.Critical, threshold.ResolveColor(91, VisualThemeMode.Dark));
-        Assert.Equal(colors.Ok, threshold.ResolveColor(10, VisualThemeMode.Dark));
+        Assert.Equal(colors.Critical, threshold.ResolveColor(91, BgInfoThemeMode.Dark));
+        Assert.Equal(colors.Ok, threshold.ResolveColor(10, BgInfoThemeMode.Dark));
     }
 
     [Fact]

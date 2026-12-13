@@ -74,6 +74,6 @@ internal static partial class BgInfoWidgetRenderer {
             var bottom = contentHeight * 2d * consumed / totalHeight;
             output.DrawImage(image, 0, top, width * 2d, bottom - top);
         }
-        return output.ToImage();
+        return output.ToRgbaImage();
     }
 }
