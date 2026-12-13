@@ -70,7 +70,7 @@ public sealed class CmdletNewBGInfoTopologyNode : PSCmdlet {
             node.Badge = Badge;
         }
         if (!string.IsNullOrWhiteSpace(Color)) {
-            node.Color = Color;
+            node.Color = PowerShellColorConverter.ConvertRequired(Color, nameof(Color));
         }
         if (MyInvocation.BoundParameters.ContainsKey(nameof(DisplayMode))) {
             node.DisplayMode = DisplayMode;

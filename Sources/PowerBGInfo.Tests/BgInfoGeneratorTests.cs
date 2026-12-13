@@ -487,7 +487,7 @@ public partial class BgInfoGeneratorTests
         var directory = Path.Combine(Path.GetTempPath(), "bginfo" + Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "legacy.gif");
-        File.WriteAllBytes(path, ImageComposition.Create(6, 4, Color.DarkGreen).ToImage().ToGif());
+        File.WriteAllBytes(path, ImageComposition.Create(6, 4, Color.DarkGreen).ToRgbaImage().ToGif());
 
         using var image = BgInfoRasterImage.Load(path);
 
@@ -588,7 +588,7 @@ public partial class BgInfoGeneratorTests
         var tempDirectory = Path.Combine(Path.GetTempPath(), "bginfo" + Path.GetRandomFileName());
         Directory.CreateDirectory(tempDirectory);
         var sourcePath = Path.Combine(tempDirectory, "legacy.gif");
-        File.WriteAllBytes(sourcePath, ImageComposition.Create(12, 8, Color.MidnightBlue).ToImage().ToGif());
+        File.WriteAllBytes(sourcePath, ImageComposition.Create(12, 8, Color.MidnightBlue).ToRgbaImage().ToGif());
 
         var imageService = new ImageService();
         var wallpaperService = new FakeWallpaperService();

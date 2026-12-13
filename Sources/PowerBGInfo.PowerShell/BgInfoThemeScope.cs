@@ -91,7 +91,7 @@ internal static class BgInfoThemeDefaults {
     public static BgInfoStatusColors? StatusColors => BgInfoThemeScope.Current?.StatusColors;
 
     /// <summary>Theme mode: explicit value, then the active theme, then the fallback.</summary>
-    public static VisualThemeMode Mode(bool bound, VisualThemeMode value, VisualThemeMode fallback) =>
+    public static BgInfoThemeMode Mode(bool bound, BgInfoThemeMode value, BgInfoThemeMode fallback) =>
         bound ? value : BgInfoThemeScope.Current?.Mode ?? fallback;
 
     /// <summary>Builds a threshold from cmdlet parameters, or null when neither threshold is bound.</summary>

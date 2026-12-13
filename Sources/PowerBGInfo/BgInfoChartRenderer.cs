@@ -112,47 +112,47 @@ internal static class BgInfoChartRenderer {
         // Bar, line and area charts with -Labels show them as a category axis under the plot.
         var categoryAxis = IsCategoryTrendKind(chart.Kind) && chart.Labels.Count > 0;
         var plot = Chart.Create()
-            .WithSize(Math.Max(1, width), Math.Max(1, height))
-            .WithTheme(CreateOverlayTheme(chart, config), chart.ThemeMode)
-            .WithTransparentBackground()
-            .WithHeader(false)
-            .WithLegend(false)
-            .WithAxes(chart.Kind == BgInfoChartKind.HorizontalBar || categoryAxis)
-            .WithXAxisVisible(categoryAxis)
-            .WithYAxisVisible(chart.Kind == BgInfoChartKind.HorizontalBar)
-            .WithAxisLines(false)
-            .WithCard(false)
-            .WithPlotBackground(false)
-            .WithPadding(plotPadding, plotPadding, plotPadding, plotPadding)
-            .WithPngSupersampling(2)
-            .WithValueFormatter(value => FormatValue(value, chart));
+            .Size(Math.Max(1, width), Math.Max(1, height))
+            .Theme(CreateOverlayTheme(chart, config)).ThemeMode(chart.ThemeMode.ToChartThemeMode())
+            .TransparentBackground()
+            .ShowHeader(false)
+            .Legend(false)
+            .Axes(chart.Kind == BgInfoChartKind.HorizontalBar || categoryAxis)
+            .XAxis(x => x.Visible(categoryAxis))
+            .YAxis(y => y.Visible(chart.Kind == BgInfoChartKind.HorizontalBar))
+            .ShowAxisLines(false)
+            .ShowCard(false)
+            .ShowPlotBackground(false)
+            .Padding(plotPadding, plotPadding, plotPadding, plotPadding)
+            .Raster(raster => raster.SupersamplingScale(2))
+            .FormatValuesBy(value => FormatValue(value, chart));
 
-        plot.ConfigureTitleStyle(style => ApplyTextStyle(style, ResolveChartTitleStyle(chart, config), chart.TitleFontSize));
+        plot.TitleStyle(style => ApplyTextStyle(style, ResolveChartTitleStyle(chart, config), chart.TitleFontSize));
         var valueStyle = ResolveChartValueStyle(chart, config);
-        plot.ConfigureDataLabelStyle(style => {
+        plot.DataLabelStyle(style => {
             ApplyTextStyle(style, valueStyle, chart.ValueFontSize);
             // An inherited foreground is not an authored override: let the chart owner choose
             // contrasting ink when a data label is placed inside a painted mark.
             style.Color = chart.ValueColor ?? chart.TextColor ?? config.CustomValueColor;
         });
-        plot.ConfigureLegendStyle(style => ApplyTextStyle(style, valueStyle, chart.ValueFontSize));
-        plot.ConfigureTickLabelStyle(style => ApplyTextStyle(style, valueStyle, chart.ValueFontSize));
-        plot.ConfigureAxisTitleStyle(style => ApplyTextStyle(style, ResolveChartTitleStyle(chart, config), chart.TitleFontSize));
+        plot.LegendStyle(style => ApplyTextStyle(style, valueStyle, chart.ValueFontSize));
+        plot.TickLabelStyle(style => ApplyTextStyle(style, valueStyle, chart.ValueFontSize));
+        plot.AxisTitleStyle(style => ApplyTextStyle(style, ResolveChartTitleStyle(chart, config), chart.TitleFontSize));
 
         var showGrid = chart.ShowGrid && chart.GridLineCount > 0;
-        plot.WithGrid(showGrid);
+        plot.ShowGrid(showGrid);
         if (showGrid) {
             var horizontal = chart.Kind == BgInfoChartKind.HorizontalBar;
-            plot.ConfigureGridStyle(style => {
+            plot.GridLineStyle(style => {
                 style.ShowHorizontalLines = !horizontal;
                 style.ShowVerticalLines = horizontal;
             });
             // The shared axes choose readable nice-number steps from a preferred density.
             var gridTicks = Math.Max(2, Math.Min(100, chart.GridLineCount));
             if (horizontal) {
-                plot.ConfigureXAxis(axis => axis.TickCount = gridTicks);
+                plot.XAxis(axis => axis.TickCount = gridTicks);
             } else {
-                plot.ConfigureYAxis(axis => axis.TickCount = gridTicks);
+                plot.YAxis(axis => axis.TickCount = gridTicks);
             }
         }
 
@@ -165,7 +165,7 @@ internal static class BgInfoChartRenderer {
                 break;
             case BgInfoChartKind.HorizontalBar:
                 var labels = BuildLabels(chart, values.Count);
-                plot.ConfigureYAxis(axis => {
+                plot.YAxis(axis => {
                     axis.TickCount = Math.Max(2, labels.Length);
                     axis.LabelDensity = ChartLabelDensity.All;
                     axis.Labels.Clear();
@@ -198,7 +198,7 @@ internal static class BgInfoChartRenderer {
                 AddCategoricalSeries(plot, chart, values, ChartSeriesKind.Donut, palette);
                 break;
             case BgInfoChartKind.ProgressBar:
-                plot.WithProgressMaximum(ResolveMaximum(chart, values, 100));
+                plot.Progress(progress => progress.Max(ResolveMaximum(chart, values, 100)));
                 AddCategoricalSeries(plot, chart, values, ChartSeriesKind.ProgressBar, palette, accent);
                 break;
             case BgInfoChartKind.Pictorial:
@@ -219,8 +219,8 @@ internal static class BgInfoChartRenderer {
     // bars with data labels get headroom so every label sits above its bar, the tallest one included.
     private static void ApplyCategoryTrendScale(Chart plot, BgInfoChart chart, IReadOnlyList<double> values, bool categoryAxis) {
         if (categoryAxis) {
-            plot.WithXLabels(BuildLabels(chart, values.Count));
-            plot.ConfigureXAxis(axis => axis.LabelDensity = ChartLabelDensity.Auto);
+            plot.XLabels(BuildLabels(chart, values.Count));
+            plot.XAxis(axis => axis.LabelDensity = ChartLabelDensity.Auto);
         }
         var maximum = chart.Maximum;
         if (!maximum.HasValue && chart.Kind == BgInfoChartKind.Bar && chart.ShowDataLabels && values.Count > 0) {
@@ -231,51 +231,49 @@ internal static class BgInfoChartRenderer {
             }
         }
         if (maximum.HasValue || chart.Minimum.HasValue) {
-            plot.ConfigureYAxis(axis => {
-                if (maximum.HasValue) axis.Maximum = maximum.Value;
-                axis.Minimum = chart.Minimum ?? (chart.Kind == BgInfoChartKind.Bar && values.Count > 0
-                    ? Math.Min(0, values.Min()) : axis.Minimum);
+            plot.YAxis(axis => {
+                if (maximum.HasValue) axis.Max = maximum.Value;
+                axis.Min = chart.Minimum ?? (chart.Kind == BgInfoChartKind.Bar && values.Count > 0
+                    ? Math.Min(0, values.Min()) : axis.Min);
             });
         }
-        if (chart.Kind == BgInfoChartKind.Bar && chart.ShowDataLabels) plot.WithDataLabelPlacement(ChartDataLabelPlacement.Above);
+        if (chart.Kind == BgInfoChartKind.Bar && chart.ShowDataLabels) plot.DataLabels(d => d.Placement(ChartDataLabelPlacement.Above));
     }
 
     private static void AddTrendSeries(Chart plot, BgInfoChart chart, IReadOnlyList<double> values, int width, ChartColor color, bool smooth, bool area) {
         var series = ChartSeries.CreateAdaptive(SeriesId(chart), chart.Title, area ? ChartSeriesKind.Area : ChartSeriesKind.Line,
-            BuildIndexedPoints(values), width, ChartResolutionPolicy.Trend(), color).WithSmooth(smooth);
+            BuildIndexedPoints(values), width, ChartResolutionPolicy.Trend(), color).Smooth(smooth);
         plot.AddSeries(series);
     }
 
     private static void ApplyChartOptions(Chart plot, BgInfoChart chart) {
-        plot.WithLegend(chart.ShowLegend)
-            .WithPointLegend(chart.ShowPointLegend)
-            .WithLegendPosition(ResolveLegendPosition(chart.LegendPosition))
-            .WithDataLabels(chart.ShowDataLabels)
-            .WithDonutCenterLabel(chart.ShowDonutCenterLabel)
-            .WithProgressRingCenterLabel(chart.ShowRadialBarCenterLabel)
-            .WithCircleStatusLabel(chart.ShowCircleStatusLabel)
-            .WithProgressValues(chart.ShowProgressValues)
-            .WithProgressHandles(chart.ShowProgressHandles)
-            .WithPictorialShape(ResolvePictorialShape(chart.PictorialSymbol));
+        plot.Legend(chart.ShowLegend)
+            .Legend(l => l.ShowPoints(chart.ShowPointLegend).Position(ResolveLegendPosition(chart.LegendPosition)))
+            .DataLabels(chart.ShowDataLabels)
+            .Pie(p => p.ShowCenterLabel(chart.ShowDonutCenterLabel))
+            .Progress(p => p.ShowRingCenterLabel(chart.ShowRadialBarCenterLabel))
+            .Circle(c => c.ShowStatusLabel(chart.ShowCircleStatusLabel))
+            .Progress(p => p.ShowValues(chart.ShowProgressValues).ShowHandles(chart.ShowProgressHandles))
+            .Pictorial(pictorial => pictorial.Shape(ResolvePictorialShape(chart.PictorialSymbol)).SvgPathData(null));
 
         if (chart.Palette.Count > 0) {
-            plot.WithTheme(plot.Options.Theme.WithPalette(chart.Palette.ToArray()), chart.ThemeMode);
+            plot.Theme(plot.Options.Theme.WithPalette(chart.Palette.ToArray())).ThemeMode(chart.ThemeMode.ToChartThemeMode());
         }
         if (chart.DonutInnerRadiusRatio.HasValue) {
-            plot.WithDonutInnerRadiusRatio(chart.DonutInnerRadiusRatio.Value);
+            plot.Pie(p => p.InnerRadiusRatio(chart.DonutInnerRadiusRatio.Value));
         }
         if (!string.IsNullOrWhiteSpace(chart.DonutCenterValue) || !string.IsNullOrWhiteSpace(chart.DonutCenterLabel)) {
-            plot.WithDonutCenterText(chart.DonutCenterValue, chart.DonutCenterLabel);
+            plot.Pie(p => p.CenterValue(chart.DonutCenterValue).CenterLabel(chart.DonutCenterLabel));
         }
         if (chart.ProgressBarThicknessRatio.HasValue) {
-            plot.WithProgressBarThickness(chart.ProgressBarThicknessRatio.Value);
+            plot.Progress(p => p.BarThicknessRatio(chart.ProgressBarThicknessRatio.Value));
         }
         if (chart.Maximum.HasValue) {
-            plot.WithProgressMaximum(chart.Maximum.Value);
-            plot.WithPictorialMaximum(chart.Maximum.Value);
+            plot.Progress(progress => progress.Max(chart.Maximum.Value));
+            plot.Pictorial(pictorial => pictorial.Max(chart.Maximum.Value));
         }
         if (chart.PictorialColumns.HasValue) {
-            plot.WithPictorialColumns(chart.PictorialColumns.Value);
+            plot.Pictorial(pictorial => pictorial.Columns(chart.PictorialColumns.Value));
         }
     }
 
@@ -283,7 +281,7 @@ internal static class BgInfoChartRenderer {
         var text = ResolveTitleColor(chart, config);
         var grid = chart.GridColor ?? ResolveTokens(chart).Border;
         return VisualTheme.Graphite().Configure(builder => {
-            var colors = builder.Colors(chart.ThemeMode);
+            var colors = builder.Colors(chart.ThemeMode.ToChartThemeMode());
             colors.Background = ChartColor.Transparent;
             colors.Surface = ChartColor.Transparent;
             colors.ElevatedSurface = ChartColor.Transparent;
@@ -329,7 +327,7 @@ internal static class BgInfoChartRenderer {
         or BgInfoChartKind.ProgressBar or BgInfoChartKind.Bullet or BgInfoChartKind.Pictorial;
 
     private static ChartSeries WithPointColors(ChartSeries series, IReadOnlyList<ChartColor> palette, int count) {
-        for (var i = 0; i < Math.Min(palette.Count, count); i++) series.WithPointColor(i, palette[i]);
+        for (var i = 0; i < Math.Min(palette.Count, count); i++) series.PointColor(i, palette[i]);
         return series;
     }
 
@@ -343,7 +341,7 @@ internal static class BgInfoChartRenderer {
         for (var i = 0; i < values.Count; i++) {
             var series = ChartSeries.CreateBullet(SeriesId(chart, "row:" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)), labels[i],
                 new ChartBulletValue(values[i], target, minimum, maximum, ranges), (i < palette.Count ? palette[i] : (ChartColor?)null) ?? accent)
-                .WithDataLabels(chart.ShowDataLabels);
+                .ShowDataLabels(chart.ShowDataLabels);
             plot.AddSeries(series);
         }
     }
@@ -388,7 +386,7 @@ internal static class BgInfoChartRenderer {
 
     private static void AddCategoricalSeries(Chart plot, BgInfoChart chart, IReadOnlyList<double> values, ChartSeriesKind kind, IReadOnlyList<ChartColor> palette, ChartColor? color = null) {
         var series = WithPointColors(new ChartSeries(SeriesId(chart), chart.Title, kind, BuildIndexedPoints(values)) { Color = color }, palette, values.Count);
-        plot.WithXLabels(BuildLabels(chart, values.Count)).AddSeries(series);
+        plot.XLabels(BuildLabels(chart, values.Count)).AddSeries(series);
     }
 
     private static double ResolveMaximum(BgInfoChart chart, IReadOnlyList<double> values, double fallback) {
@@ -467,7 +465,7 @@ internal static class BgInfoChartRenderer {
     private static int? ResolveWeight(bool? bold) => bold.HasValue ? (bold.Value ? 700 : 400) : null;
 
     private static VisualDesignTokens ResolveTokens(BgInfoChart chart) =>
-        chart.ThemeMode == VisualThemeMode.Dark ? VisualDesignTokens.GraphiteDark() : VisualDesignTokens.GraphiteLight();
+        chart.ThemeMode == BgInfoThemeMode.Dark ? VisualDesignTokens.GraphiteDark() : VisualDesignTokens.GraphiteLight();
 
     private static string ResolveTitleFontFamily(BgInfoChart chart, BgInfoConfiguration config) =>
         chart.FontFamilyName ?? config.CustomFontFamilyName ?? VisualTheme.Graphite().Typography.Family;
@@ -487,7 +485,7 @@ internal static class BgInfoChartRenderer {
         target.Color = source.Color;
         target.FontFamily = source.Font.Family;
         if (explicitFontSize.HasValue) target.FontSize = explicitFontSize.Value;
-        target.FontWeight = source.Font.Weight.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        target.FontWeight = source.Font.Weight;
         target.Italic = source.Font.Italic;
         target.UnderlineStyle = source.UnderlineStyle;
         target.StrikethroughStyle = source.StrikethroughStyle;

@@ -31,26 +31,26 @@ internal static partial class BgInfoVisualCanvasRenderer {
         var naturalHeight = MeasureRegionHeight(visual, imageHeight);
         var scale = Math.Min(1d, (double)height / naturalHeight);
         var canvas = VisualCanvas.Create(width, height)
-            .WithTitle(string.Empty)
-            .WithTheme(BuildTheme(visual), visual.ThemeMode)
-            .ConfigureStyle(style => ApplyStyle(style, visual))
-            .WithBackdrop(VisualCanvasBackdropStyle.Transparent);
+            .Title(string.Empty)
+            .Theme(BuildTheme(visual)).ThemeMode(visual.ThemeMode.ToChartThemeMode())
+            .Style(style => ApplyStyle(style, visual))
+            .BackdropStyle(VisualCanvasBackdropStyle.Transparent);
 
         var y = 0d;
         foreach (var tile in visual.Tiles) {
             var itemHeight = ResolveTileHeight(visual, tile, tileHeight) * scale;
             var itemWidth = tile.Width > 0 ? Math.Min(tile.Width, width) : width;
-            canvas.AddInfoTileWithTextOptions(0, y, itemWidth, itemHeight,
+            canvas.AddInfoTile(0, y, itemWidth, itemHeight,
                 Resolve(tile.Icon), Resolve(tile.Label), Resolve(tile.Value),
-                new VisualCanvasInfoTileTextOptions(
-                    textScale: tile.TextScale ?? visual.TileTextScale,
-                    labelFontSize: tile.LabelFontSize,
-                    valueFontSize: tile.ValueFontSize,
-                    detailFontSize: tile.DetailFontSize),
                 Resolve(tile.Detail), ResolveTileAccent(visual, tile), tile.Progress,
                 MapSurfaceStyle(tile.SurfaceStyle), MapIconKind(tile.IconKind),
                 MapMiniChartKind(tile.MiniChartKind), tile.MiniChartValues,
-                tile.MiniChartMaximum, ResolveTextFitPolicy(visual, tile));
+                tile.MiniChartMaximum, ResolveTextFitPolicy(visual, tile),
+                textOptions: new VisualCanvasInfoTileTextOptions(
+                    textScale: tile.TextScale ?? visual.TileTextScale,
+                    labelFontSize: tile.LabelFontSize,
+                    valueFontSize: tile.ValueFontSize,
+                    detailFontSize: tile.DetailFontSize));
             y += itemHeight + ResolveTileGap(visual, tile, gap) * scale;
         }
 

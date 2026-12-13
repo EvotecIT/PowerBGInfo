@@ -108,16 +108,16 @@ public sealed class BgInfoVisualCanvas {
     private Color? _backgroundTop;
     private Color? _backgroundBottom;
     private Color? _accent;
-    private VisualThemeMode _themeMode = VisualThemeMode.Dark;
+    private BgInfoThemeMode _themeMode = BgInfoThemeMode.Dark;
     /// <summary>Shared light or dark palette. Explicit canvas and tile colors take precedence.</summary>
-    public VisualThemeMode ThemeMode {
+    public BgInfoThemeMode ThemeMode {
         get => _themeMode;
         set {
-            if (!System.Enum.IsDefined(typeof(VisualThemeMode), value)) throw new System.ArgumentOutOfRangeException(nameof(value), value, "Unknown theme mode.");
+            if (!System.Enum.IsDefined(typeof(BgInfoThemeMode), value)) throw new System.ArgumentOutOfRangeException(nameof(value), value, "Unknown theme mode.");
             _themeMode = value;
         }
     }
-    internal VisualDesignTokens DesignTokens => ThemeMode == VisualThemeMode.Light ? VisualDesignTokens.GraphiteLight() : VisualDesignTokens.GraphiteDark();
+    internal VisualDesignTokens DesignTokens => ThemeMode == BgInfoThemeMode.Light ? VisualDesignTokens.GraphiteLight() : VisualDesignTokens.GraphiteDark();
     internal Color? CustomBackgroundTop => _backgroundTop;
     internal Color? CustomBackgroundBottom => _backgroundBottom;
     internal Color? CustomAccent => _accent;

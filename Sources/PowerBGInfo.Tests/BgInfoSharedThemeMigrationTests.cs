@@ -13,7 +13,7 @@ public sealed class BgInfoSharedThemeMigrationTests {
         var series = Assert.Single(plot.Series);
         Assert.Equal(ChartSeriesKind.ProgressRing, series.Kind);
         Assert.Equal(new[] { 0d, 45d, 100d }, series.Points.Select(point => point.Y));
-        Assert.False(plot.Options.ShowProgressRingCenterLabel);
+        Assert.False(plot.Options.Progress.ShowRingCenterLabel);
         Assert.Contains("progress-ring", plot.ToSvg());
     }
 
@@ -41,9 +41,9 @@ public sealed class BgInfoSharedThemeMigrationTests {
     }
 
     [Theory]
-    [InlineData(VisualThemeMode.Light)]
-    [InlineData(VisualThemeMode.Dark)]
-    public void IndependentCanvasTextPaintsSurviveJsonAndReachWallpaperPixels(VisualThemeMode mode) {
+    [InlineData(BgInfoThemeMode.Light)]
+    [InlineData(BgInfoThemeMode.Dark)]
+    public void IndependentCanvasTextPaintsSurviveJsonAndReachWallpaperPixels(BgInfoThemeMode mode) {
         var directory = Path.Combine(Path.GetTempPath(), "bginfo-role-paints-" + Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
         try {

@@ -57,7 +57,7 @@ public abstract class BgInfoWidgetCmdlet : PSCmdlet {
 
     /// <para>Light or Dark content.</para>
     [Parameter]
-    public VisualThemeMode ThemeMode { get; set; } = VisualThemeMode.Dark;
+    public BgInfoThemeMode ThemeMode { get; set; } = BgInfoThemeMode.Dark;
 
     /// <para>Panel fill.</para>
     [Parameter]

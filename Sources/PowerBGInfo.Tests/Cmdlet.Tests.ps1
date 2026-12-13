@@ -336,8 +336,8 @@ Describe 'New-BGInfo cmdlet parameters' {
 
 Describe 'New-BGInfoVisualCanvas cmdlets' {
     It 'exports shared theme modes without freezing inherited styles and preserves explicit overrides' {
-        $chart = New-BGInfoChart -Title CPU -Value 42 -ThemeMode Dark
-        $visual = New-BGInfoVisualCanvas -ThemeMode Light -NoHeroContent
+        $chart = New-BGInfoChart -Title CPU -Value 42 -ThemeMode 1
+        $visual = New-BGInfoVisualCanvas -ThemeMode 0 -NoHeroContent
         $path = Join-Path $TestDrive 'shared-theme.json'
         New-BGInfo { $chart; $visual } -Target File -ConfigurationDirectory $TestDrive -JsonPath $path -ExportOnly | Should -Be $path
         $json = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json

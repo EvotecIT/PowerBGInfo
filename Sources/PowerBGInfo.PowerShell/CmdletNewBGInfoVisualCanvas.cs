@@ -36,7 +36,7 @@ public class CmdletNewBGInfoVisualCanvas : PSCmdlet {
 
     /// <para>Shared Light or Dark palette and font stack. Explicit canvas and tile colors take precedence.</para>
     [Parameter]
-    public VisualThemeMode ThemeMode { get; set; } = VisualThemeMode.Dark;
+    public BgInfoThemeMode ThemeMode { get; set; } = BgInfoThemeMode.Dark;
 
     /// <para>Canvas title or brand text.</para>
     [Parameter]

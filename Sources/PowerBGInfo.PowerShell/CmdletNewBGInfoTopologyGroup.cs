@@ -47,7 +47,7 @@ public sealed class CmdletNewBGInfoTopologyGroup : PSCmdlet {
             group.Symbol = Symbol;
         }
         if (!string.IsNullOrWhiteSpace(Color)) {
-            group.Color = Color;
+            group.Color = PowerShellColorConverter.ConvertRequired(Color, nameof(Color));
         }
 
         WriteObject(group);

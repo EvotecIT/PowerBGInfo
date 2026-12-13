@@ -5,11 +5,11 @@ namespace PowerBGInfo.Tests;
 
 public sealed class BgInfoVisualCanvasStatusTests {
     [Theory]
-    [InlineData(VisualThemeMode.Light, false)]
-    [InlineData(VisualThemeMode.Dark, false)]
-    [InlineData(VisualThemeMode.Light, true)]
-    [InlineData(VisualThemeMode.Dark, true)]
-    public void TileStatusUsesTheOwningCanvasPaletteAndExplicitAccentStillWins(VisualThemeMode mode, bool region) {
+    [InlineData(BgInfoThemeMode.Light, false)]
+    [InlineData(BgInfoThemeMode.Dark, false)]
+    [InlineData(BgInfoThemeMode.Light, true)]
+    [InlineData(BgInfoThemeMode.Dark, true)]
+    public void TileStatusUsesTheOwningCanvasPaletteAndExplicitAccentStillWins(BgInfoThemeMode mode, bool region) {
         var tile = new BgInfoVisualCanvasTile { Label = "DISK", Value = "91%", Status = BgInfoStatus.Critical };
         var reference = new BgInfoVisualCanvasTile { Label = "DISK", Value = "91%", Accent = BgInfoStatusColors.Default(mode).Critical };
         var actual = Canvas(mode, tile);
@@ -34,9 +34,9 @@ public sealed class BgInfoVisualCanvasStatusTests {
 
     [Fact]
     public void TileStatusAndCanvasPaletteSurvivePublicConfigurationRoundTrip() {
-        var colors = BgInfoStatusColors.Default(VisualThemeMode.Light);
+        var colors = BgInfoStatusColors.Default(BgInfoThemeMode.Light);
         colors.Critical = ChartColor.FromHex("#019977");
-        var canvas = Canvas(VisualThemeMode.Light, new BgInfoVisualCanvasTile { Label = "DISK", Value = "91%", Status = BgInfoStatus.Critical });
+        var canvas = Canvas(BgInfoThemeMode.Light, new BgInfoVisualCanvasTile { Label = "DISK", Value = "91%", Status = BgInfoStatus.Critical });
         canvas.StatusColors = colors;
         var config = new BgInfoConfiguration();
         config.VisualCanvases.Add(canvas);
@@ -64,7 +64,7 @@ public sealed class BgInfoVisualCanvasStatusTests {
         finally { File.Delete(path); }
     }
 
-    private static BgInfoVisualCanvas Canvas(VisualThemeMode mode, BgInfoVisualCanvasTile tile) {
+    private static BgInfoVisualCanvas Canvas(BgInfoThemeMode mode, BgInfoVisualCanvasTile tile) {
         var canvas = new BgInfoVisualCanvas { Width = 640, Height = 240, ThemeMode = mode, FontFamilyName = "Carlito",
             HeroContentVisible = false, TechBackdrop = false, TileWidth = 400, TileHeight = 160, RailMarginX = 20, RailMarginY = 20 };
         canvas.Tiles.Add(tile);

@@ -25,7 +25,7 @@ public sealed class CmdletNewBGInfoTheme : PSCmdlet {
     /// <para>Light or Dark variant.</para>
     [Parameter]
     [Alias("ThemeMode")]
-    public VisualThemeMode Mode { get; set; } = VisualThemeMode.Dark;
+    public BgInfoThemeMode Mode { get; set; } = BgInfoThemeMode.Dark;
 
     /// <para>Accent that replaces the preset accent.</para>
     [Parameter]

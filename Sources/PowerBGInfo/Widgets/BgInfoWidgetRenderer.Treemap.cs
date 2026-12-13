@@ -30,10 +30,10 @@ internal static partial class BgInfoWidgetRenderer {
         var suffix = widget.ValueSuffix ?? string.Empty;
         var scale = widget.HasColorValues ? CreateTreemapColorScale(widget, style) : null;
         var chart = CreateChart(widget, style, width, height, axes: false)
-            .WithLegend(false)
-            .WithDataLabels(true)
-            .WithValueFormatter(value => value.ToString("0.#", CultureInfo.CurrentCulture) + suffix)
-            .ConfigureTreemap(options => {
+            .Legend(false)
+            .DataLabels(true)
+            .FormatValuesBy(value => value.ToString("0.#", CultureInfo.CurrentCulture) + suffix)
+            .Treemap(options => {
                 options.ShowValues = widget.ShowValues;
                 options.ShowGroupLabels = groups.Count > 0;
                 if (scale != null) options.ColorScale = scale;
@@ -47,7 +47,7 @@ internal static partial class BgInfoWidgetRenderer {
     /// ramp from a faint accent to the full accent. Groups carry no color value and keep a quiet neutral fill.
     /// </summary>
     internal static ChartColorScale CreateTreemapColorScale(BgInfoTreemapWidget widget, BgInfoWidgetStyle style) {
-        var backdrop = ChartColor.FromHex(style.Mode == VisualThemeMode.Dark ? "#0F172A" : "#FFFFFF");
+        var backdrop = ChartColor.FromHex(style.Mode == BgInfoThemeMode.Dark ? "#0F172A" : "#FFFFFF");
         var neutral = Mix(style.Muted, backdrop, 0.72);
         if (widget.Threshold is not { IsDefined: true } threshold) {
             return ChartColorScale.Sequential(Mix(style.Accent, backdrop, 0.7), style.Accent).WithNoDataColor(neutral);

@@ -37,7 +37,7 @@ public abstract class BgInfoWidget {
     }
 
     private double _scale = 1d;
-    private VisualThemeMode _themeMode = VisualThemeMode.Dark;
+    private BgInfoThemeMode _themeMode = BgInfoThemeMode.Dark;
 
     /// <summary>Widget kind.</summary>
     public abstract BgInfoWidgetKind Kind { get; }
@@ -66,10 +66,10 @@ public abstract class BgInfoWidget {
     /// <summary>Explicit Y position.</summary>
     public float? PositionY { get; set; }
     /// <summary>Light or dark content.</summary>
-    public VisualThemeMode ThemeMode {
+    public BgInfoThemeMode ThemeMode {
         get => _themeMode;
         set {
-            if (!Enum.IsDefined(typeof(VisualThemeMode), value)) throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown theme mode.");
+            if (!Enum.IsDefined(typeof(BgInfoThemeMode), value)) throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown theme mode.");
             _themeMode = value;
         }
     }

@@ -69,7 +69,7 @@ public class BgInfoWidgetColorTests
     public void TreemapColorValuesPaintTheWarningRectangle()
     {
         var widget = new BgInfoTreemapWidget {
-            BackgroundColor = Panel, ThemeMode = VisualThemeMode.Dark,
+            BackgroundColor = Panel, ThemeMode = BgInfoThemeMode.Dark,
             Threshold = new BgInfoThreshold { Warning = 60, Critical = 85 }
         };
         widget.Items.Add(new BgInfoTreemapItem { Name = "SQL", Value = 128, ColorValue = 71 });
@@ -114,7 +114,7 @@ public class BgInfoWidgetColorTests
     [Fact]
     public void StatusBlocksUseTheInfoColorOnlyWhenTheyShowAnInfoStatus()
     {
-        var widget = new BgInfoListWidget { Accent = ChartColor.FromHex("#E11D48"), ThemeMode = VisualThemeMode.Dark };
+        var widget = new BgInfoListWidget { Accent = ChartColor.FromHex("#E11D48"), ThemeMode = BgInfoThemeMode.Dark };
         var style = Style(widget);
 
         Assert.Equal(new[] { style.Status.Info }, style.StatusBlockPalette(showsInfo: true));
@@ -125,7 +125,7 @@ public class BgInfoWidgetColorTests
     public void InfoListItemsTakeTheInfoColorUnderARedAccent()
     {
         var widget = new BgInfoListWidget {
-            BackgroundColor = Panel, ThemeMode = VisualThemeMode.Dark, Accent = ChartColor.FromHex("#E11D48")
+            BackgroundColor = Panel, ThemeMode = BgInfoThemeMode.Dark, Accent = ChartColor.FromHex("#E11D48")
         };
         widget.Items.Add(new BgInfoListItem { Text = "INC-1 Disk alert", Status = BgInfoStatus.Info, Value = "P3" });
         widget.Items.Add(new BgInfoListItem { Text = "INC-2 Badge reader", Status = BgInfoStatus.Info, Value = "P4" });

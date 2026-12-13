@@ -313,7 +313,7 @@ public class BgInfoConfigurationJsonTests
             Id = "usage",
             Title = "Usage",
             Kind = BgInfoChartKind.Donut,
-            ThemeMode = VisualThemeMode.Dark,
+            ThemeMode = BgInfoThemeMode.Dark,
             Values = new[] { 72d, 28d },
             Labels = new[] { "Used", "Free" },
             Palette = new[] { Color.Red, Color.Green },
@@ -342,7 +342,7 @@ public class BgInfoConfigurationJsonTests
         var roundTripped = BgInfoConfigurationJson.Load(path);
         var chart = Assert.Single(roundTripped.Charts);
         Assert.Equal(BgInfoChartKind.Donut, chart.Kind);
-        Assert.Equal(VisualThemeMode.Dark, chart.ThemeMode);
+        Assert.Equal(BgInfoThemeMode.Dark, chart.ThemeMode);
         Assert.Equal(new[] { "Used", "Free" }, chart.Labels);
         Assert.Equal(2, chart.Palette.Count);
         Assert.True(chart.ShowLegend);
@@ -459,7 +459,7 @@ public class BgInfoConfigurationJsonTests
             ConfigurationDirectory = tempDirectory
         };
         var visual = new BgInfoVisualCanvas {
-            ThemeMode = VisualThemeMode.Light,
+            ThemeMode = BgInfoThemeMode.Light,
             LayoutPreset = BgInfoVisualCanvasLayoutPreset.WideRails,
             Title = "PowerBGInfo",
             Subtitle = "Desktop background insights",
@@ -543,7 +543,7 @@ public class BgInfoConfigurationJsonTests
         var roundTripped = BgInfoConfigurationJson.Load(path);
         var loaded = Assert.Single(roundTripped.VisualCanvases);
         Assert.Equal(BgInfoVisualCanvasLayoutPreset.WideRails, loaded.LayoutPreset);
-        Assert.Equal(VisualThemeMode.Light, loaded.ThemeMode);
+        Assert.Equal(BgInfoThemeMode.Light, loaded.ThemeMode);
         Assert.Equal("PowerBGInfo", loaded.Title);
         Assert.Equal("Desktop background insights", loaded.Subtitle);
         Assert.Equal(1200, loaded.Width);
@@ -808,15 +808,15 @@ public class BgInfoConfigurationJsonTests
         try {
             var path = Path.Combine(tempDirectory, "config.json");
             var configuration = new BgInfoConfiguration();
-            configuration.VisualCanvases.Add(new BgInfoVisualCanvas { ThemeMode = VisualThemeMode.Light });
-            configuration.Charts.Add(new BgInfoChart { ThemeMode = VisualThemeMode.Dark });
+            configuration.VisualCanvases.Add(new BgInfoVisualCanvas { ThemeMode = BgInfoThemeMode.Light });
+            configuration.Charts.Add(new BgInfoChart { ThemeMode = BgInfoThemeMode.Dark });
             BgInfoConfigurationJson.Save(configuration, path);
             Assert.DoesNotContain("\"FontFamilyName\"", File.ReadAllText(path));
             Assert.DoesNotContain("\"ValueFontFamilyName\"", File.ReadAllText(path));
 
             var loaded = BgInfoConfigurationJson.Load(path);
             var visual = Assert.Single(loaded.VisualCanvases);
-            visual.ThemeMode = VisualThemeMode.Dark;
+            visual.ThemeMode = BgInfoThemeMode.Dark;
             var tokens = VisualDesignTokens.GraphiteDark();
             Assert.Equal(tokens.Background, visual.BackgroundTop);
             Assert.Equal(tokens.Accent, visual.Accent);

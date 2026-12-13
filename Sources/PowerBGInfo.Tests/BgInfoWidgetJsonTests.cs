@@ -68,11 +68,11 @@ public class BgInfoWidgetJsonTests
     }
 
     [Theory]
-    [InlineData(BgInfoWidgetKind.Metric, VisualThemeMode.Light)]
-    [InlineData(BgInfoWidgetKind.Metric, VisualThemeMode.Dark)]
-    [InlineData(BgInfoWidgetKind.Treemap, VisualThemeMode.Light)]
-    [InlineData(BgInfoWidgetKind.Treemap, VisualThemeMode.Dark)]
-    public void PartialStatusPaletteUsesTheConfiguredModeDefaults(BgInfoWidgetKind kind, VisualThemeMode mode)
+    [InlineData(BgInfoWidgetKind.Metric, BgInfoThemeMode.Light)]
+    [InlineData(BgInfoWidgetKind.Metric, BgInfoThemeMode.Dark)]
+    [InlineData(BgInfoWidgetKind.Treemap, BgInfoThemeMode.Light)]
+    [InlineData(BgInfoWidgetKind.Treemap, BgInfoThemeMode.Dark)]
+    public void PartialStatusPaletteUsesTheConfiguredModeDefaults(BgInfoWidgetKind kind, BgInfoThemeMode mode)
     {
         var directory = Path.Combine(Path.GetTempPath(), "bginfo-partial-status-" + Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
@@ -119,7 +119,7 @@ public class BgInfoWidgetJsonTests
         var directory = Path.Combine(Path.GetTempPath(), "bginfo-widgets-json-" + Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
         var path = Path.Combine(directory, "config.json");
-        var theme = BgInfoTheme.Create(BgInfoThemePreset.Ember, VisualThemeMode.Light);
+        var theme = BgInfoTheme.Create(BgInfoThemePreset.Ember, BgInfoThemeMode.Light);
         var config = new BgInfoConfiguration { ConfigurationDirectory = directory, Target = BgInfoTarget.File };
         config.Layout = new BgInfoLayout { MarginX = 48, MarginY = 40, Gap = 16, ColumnWidth = 420, TaskbarReserve = 0, IconAreaWidth = 90 };
         config.Charts.Add(new BgInfoChart {

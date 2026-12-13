@@ -57,7 +57,7 @@ public partial class BgInfoGeneratorTests
             var chart = new BgInfoChart {
                 Title = "Memory working set",
                 Kind = BgInfoChartKind.Bar,
-                ThemeMode = VisualThemeMode.Dark,
+                ThemeMode = BgInfoThemeMode.Dark,
                 FontFamilyName = chartFont,
                 Values = new[] { 42d, 65d },
                 ShowDataLabels = true,

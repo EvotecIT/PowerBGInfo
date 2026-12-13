@@ -24,11 +24,11 @@ internal static partial class BgInfoVisualCanvasRenderer {
 
     private static VisualCanvas BuildCanvas(BgInfoVisualCanvas visual, int width, int height) {
         var canvas = VisualCanvas.Create(width, height)
-            .WithTitle(Resolve(visual.Title))
-            .WithTheme(BuildTheme(visual), visual.ThemeMode)
-            .ConfigureStyle(style => ApplyStyle(style, visual))
-            .WithBackground(visual.BackgroundTop, visual.BackgroundBottom)
-            .WithBackdrop(visual.Transparent ? VisualCanvasBackdropStyle.Transparent : (visual.TechBackdrop ? VisualCanvasBackdropStyle.TechHorizon : VisualCanvasBackdropStyle.Plain));
+            .Title(Resolve(visual.Title))
+            .Theme(BuildTheme(visual)).ThemeMode(visual.ThemeMode.ToChartThemeMode())
+            .Style(style => ApplyStyle(style, visual))
+            .BackgroundTop(visual.BackgroundTop).BackgroundBottom(visual.BackgroundBottom)
+            .BackdropStyle(visual.Transparent ? VisualCanvasBackdropStyle.Transparent : (visual.TechBackdrop ? VisualCanvasBackdropStyle.TechHorizon : VisualCanvasBackdropStyle.Plain));
 
         switch (visual.Template) {
             case BgInfoVisualCanvasTemplate.PowerBgInfoHero:
@@ -75,7 +75,7 @@ internal static partial class BgInfoVisualCanvasRenderer {
             AddHeroBadge(canvas, visual, 538 * scaleX, 157 * scaleY, 124 * scaleX, 88 * scaleY, accent);
             canvas
                 .AddHeroTitle(312 * scaleX, 296 * scaleY, 576 * scaleX, 82 * scaleY, SplitTitle(Resolve(visual.Title), visual, canvas.Theme))
-                .AddText(240 * scaleX, 402 * scaleY, 720 * scaleX, Resolve(visual.Subtitle), 24 * scaleY, visual.SubtitleColor ?? canvas.Theme.Resolve(visual.ThemeMode).MutedForeground, TextAlignment.Center);
+                .AddText(240 * scaleX, 402 * scaleY, 720 * scaleX, Resolve(visual.Subtitle), 24 * scaleY, visual.SubtitleColor ?? canvas.Theme.Resolve(visual.ThemeMode.ToChartThemeMode()).MutedForeground, TextAlignment.Center);
         }
         if (visual.Features.Count > 0) {
             var stripWidth = ResolveFeatureWidth(visual, 620 * scaleX);
@@ -113,7 +113,7 @@ internal static partial class BgInfoVisualCanvasRenderer {
             AddHeroBadge(canvas, visual, centerLeft + (centerWidth - badgeWidth) / 2, badgeY, badgeWidth, badgeHeight, accent);
             canvas
                 .AddHeroTitle(centerLeft, titleY, centerWidth, titleFont, SplitTitle(Resolve(visual.Title), visual, canvas.Theme))
-                .AddText(centerLeft, titleY + titleFont + subtitleGap, centerWidth, Resolve(visual.Subtitle), subtitleFont, visual.SubtitleColor ?? canvas.Theme.Resolve(visual.ThemeMode).MutedForeground, TextAlignment.Center);
+                .AddText(centerLeft, titleY + titleFont + subtitleGap, centerWidth, Resolve(visual.Subtitle), subtitleFont, visual.SubtitleColor ?? canvas.Theme.Resolve(visual.ThemeMode.ToChartThemeMode()).MutedForeground, TextAlignment.Center);
         }
         if (visual.Features.Count > 0) {
             var stripHeight = Clamp(height * 0.075, Math.Min(36, height * 0.1), Math.Min(64, height * 0.14));
@@ -152,7 +152,7 @@ internal static partial class BgInfoVisualCanvasRenderer {
                     tileX = x;
                     break;
             }
-            canvas.AddInfoTileWithTextOptions(
+            canvas.AddInfoTile(
                 tileX,
                 cursorY,
                 tileWidth,
@@ -160,11 +160,6 @@ internal static partial class BgInfoVisualCanvasRenderer {
                 Resolve(tile.Icon),
                 Resolve(tile.Label),
                 Resolve(tile.Value),
-                new VisualCanvasInfoTileTextOptions(
-                    textScale: tile.TextScale ?? visual.TileTextScale,
-                    labelFontSize: tile.LabelFontSize,
-                    valueFontSize: tile.ValueFontSize,
-                    detailFontSize: tile.DetailFontSize),
                 Resolve(tile.Detail),
                 ResolveTileAccent(visual, tile),
                 tile.Progress,
@@ -173,7 +168,12 @@ internal static partial class BgInfoVisualCanvasRenderer {
                 MapMiniChartKind(tile.MiniChartKind),
                 tile.MiniChartValues,
                 tile.MiniChartMaximum,
-                ResolveTextFitPolicy(visual, tile));
+                ResolveTextFitPolicy(visual, tile),
+                textOptions: new VisualCanvasInfoTileTextOptions(
+                    textScale: tile.TextScale ?? visual.TileTextScale,
+                    labelFontSize: tile.LabelFontSize,
+                    valueFontSize: tile.ValueFontSize,
+                    detailFontSize: tile.DetailFontSize));
             cursorY += tileHeight + ResolveTileGap(visual, tile, gap);
         }
     }
@@ -384,7 +384,7 @@ internal static partial class BgInfoVisualCanvasRenderer {
     }
 
     private static IEnumerable<VisualCanvasTextRun> SplitTitle(string title, BgInfoVisualCanvas visual, VisualTheme theme) {
-        var titleColor = visual.TitleColor ?? theme.Resolve(visual.ThemeMode).Foreground;
+        var titleColor = visual.TitleColor ?? theme.Resolve(visual.ThemeMode.ToChartThemeMode()).Foreground;
         if (title.EndsWith("BGInfo", StringComparison.OrdinalIgnoreCase) && title.Length > "BGInfo".Length) {
             yield return new VisualCanvasTextRun(title.Substring(0, title.Length - "BGInfo".Length), titleColor);
             yield return new VisualCanvasTextRun(title.Substring(title.Length - "BGInfo".Length), visual.TitleAccentColor ?? visual.Accent);
@@ -431,7 +431,7 @@ internal static partial class BgInfoVisualCanvasRenderer {
 
     private static VisualTheme BuildTheme(BgInfoVisualCanvas visual) =>
         (string.IsNullOrWhiteSpace(visual.FontFamilyName) ? VisualTheme.Graphite() : VisualTheme.Graphite().WithFontFamily(visual.FontFamilyName!)).Configure(builder => {
-        var colors = builder.Colors(visual.ThemeMode);
+        var colors = builder.Colors(visual.ThemeMode.ToChartThemeMode());
         colors.Accent = visual.Accent;
         if (visual.SecondaryAccent.HasValue) colors.SecondaryAccent = visual.SecondaryAccent.Value;
     });
@@ -478,19 +478,19 @@ internal static partial class BgInfoVisualCanvasRenderer {
         }
     }
 
-    private static VisualCanvasInfoTileIconKind MapIconKind(BgInfoVisualCanvasTileIconKind kind) {
+    private static ChartForgeX.Icon MapIconKind(BgInfoVisualCanvasTileIconKind kind) {
         switch (kind) {
-            case BgInfoVisualCanvasTileIconKind.Computer: return VisualCanvasInfoTileIconKind.Computer;
-            case BgInfoVisualCanvasTileIconKind.Network: return VisualCanvasInfoTileIconKind.Network;
-            case BgInfoVisualCanvasTileIconKind.OperatingSystem: return VisualCanvasInfoTileIconKind.OperatingSystem;
-            case BgInfoVisualCanvasTileIconKind.Cpu: return VisualCanvasInfoTileIconKind.Cpu;
-            case BgInfoVisualCanvasTileIconKind.Memory: return VisualCanvasInfoTileIconKind.Memory;
-            case BgInfoVisualCanvasTileIconKind.User: return VisualCanvasInfoTileIconKind.User;
-            case BgInfoVisualCanvasTileIconKind.Domain: return VisualCanvasInfoTileIconKind.Domain;
-            case BgInfoVisualCanvasTileIconKind.Terminal: return VisualCanvasInfoTileIconKind.Terminal;
-            case BgInfoVisualCanvasTileIconKind.Storage: return VisualCanvasInfoTileIconKind.Storage;
-            case BgInfoVisualCanvasTileIconKind.Shield: return VisualCanvasInfoTileIconKind.Shield;
-            default: return VisualCanvasInfoTileIconKind.Text;
+            case BgInfoVisualCanvasTileIconKind.Computer: return VisualCanvasIcons.Computer;
+            case BgInfoVisualCanvasTileIconKind.Network: return VisualCanvasIcons.Network;
+            case BgInfoVisualCanvasTileIconKind.OperatingSystem: return VisualCanvasIcons.OperatingSystem;
+            case BgInfoVisualCanvasTileIconKind.Cpu: return VisualCanvasIcons.Cpu;
+            case BgInfoVisualCanvasTileIconKind.Memory: return VisualCanvasIcons.Memory;
+            case BgInfoVisualCanvasTileIconKind.User: return VisualCanvasIcons.User;
+            case BgInfoVisualCanvasTileIconKind.Domain: return VisualCanvasIcons.Domain;
+            case BgInfoVisualCanvasTileIconKind.Terminal: return VisualCanvasIcons.Terminal;
+            case BgInfoVisualCanvasTileIconKind.Storage: return VisualCanvasIcons.Storage;
+            case BgInfoVisualCanvasTileIconKind.Shield: return VisualCanvasIcons.Shield;
+            default: return ChartForgeX.Icon.None;
         }
     }
 

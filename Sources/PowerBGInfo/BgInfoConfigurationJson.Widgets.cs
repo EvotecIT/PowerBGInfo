@@ -87,7 +87,7 @@ public static partial class BgInfoConfigurationJson {
         ColumnAlignment = layout.ColumnAlignment == BgInfoColumnAlignment.Top ? null : layout.ColumnAlignment.ToString()
     };
 
-    private static BgInfoThreshold? MapThreshold(BgInfoThresholdFile? model, VisualThemeMode mode) {
+    private static BgInfoThreshold? MapThreshold(BgInfoThresholdFile? model, BgInfoThemeMode mode) {
         if (model == null) return null;
         var threshold = new BgInfoThreshold { Warning = model.Warning, Critical = model.Critical };
         ApplyEnum<BgInfoThresholdDirection>(model.Direction, value => threshold.Direction = value);
@@ -111,7 +111,7 @@ public static partial class BgInfoConfigurationJson {
         };
     }
 
-    private static BgInfoStatusColors? MapStatusColors(string? ok, string? warning, string? critical, string? info, VisualThemeMode mode) {
+    private static BgInfoStatusColors? MapStatusColors(string? ok, string? warning, string? critical, string? info, BgInfoThemeMode mode) {
         if (ok == null && warning == null && critical == null && info == null) return null;
         var colors = BgInfoStatusColors.Default(mode);
         ApplyColor(ok, value => colors.Ok = value);
@@ -125,8 +125,8 @@ public static partial class BgInfoConfigurationJson {
         if (!TryParseDefinedEnumName<BgInfoWidgetKind>(model.Kind, out var kind)) {
             throw new InvalidDataException("Unknown widget kind '" + (model.Kind ?? "<missing>") + "'.");
         }
-        var themeMode = VisualThemeMode.Dark;
-        ApplyEnum<VisualThemeMode>(model.ThemeMode, value => themeMode = value);
+        var themeMode = BgInfoThemeMode.Dark;
+        ApplyEnum<BgInfoThemeMode>(model.ThemeMode, value => themeMode = value);
         BgInfoWidget widget = kind switch {
             BgInfoWidgetKind.Metric => MapMetric(model, themeMode),
             BgInfoWidgetKind.Table => MapTable(model),
@@ -169,7 +169,7 @@ public static partial class BgInfoConfigurationJson {
         return widget;
     }
 
-    private static BgInfoMetricWidget MapMetric(BgInfoWidgetFile model, VisualThemeMode themeMode) {
+    private static BgInfoMetricWidget MapMetric(BgInfoWidgetFile model, BgInfoThemeMode themeMode) {
         var metric = new BgInfoMetricWidget {
             Label = model.Label ?? string.Empty,
             Value = model.Value ?? string.Empty,
@@ -251,7 +251,7 @@ public static partial class BgInfoConfigurationJson {
         return timeline;
     }
 
-    private static BgInfoTreemapWidget MapTreemap(BgInfoWidgetFile model, VisualThemeMode themeMode) {
+    private static BgInfoTreemapWidget MapTreemap(BgInfoWidgetFile model, BgInfoThemeMode themeMode) {
         var treemap = new BgInfoTreemapWidget {
             ShowValues = model.ShowValues ?? true,
             ValueSuffix = model.ValueSuffix ?? string.Empty,

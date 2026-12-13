@@ -21,10 +21,10 @@ public sealed class BgInfoPersistedEnumTests {
     }
 
     [Theory]
-    [InlineData(null, ChartForgeX.Themes.VisualThemeMode.Dark)]
-    [InlineData(" ", ChartForgeX.Themes.VisualThemeMode.Dark)]
-    [InlineData("light", ChartForgeX.Themes.VisualThemeMode.Light)]
-    public void MissingWidgetModeKeepsTheDefaultAndNamedModesRemainCaseInsensitive(string? mode, ChartForgeX.Themes.VisualThemeMode expected) {
+    [InlineData(null, BgInfoThemeMode.Dark)]
+    [InlineData(" ", BgInfoThemeMode.Dark)]
+    [InlineData("light", BgInfoThemeMode.Light)]
+    public void MissingWidgetModeKeepsTheDefaultAndNamedModesRemainCaseInsensitive(string? mode, BgInfoThemeMode expected) {
         var path = Path.Combine(Path.GetTempPath(), "bginfo-mode-" + Path.GetRandomFileName() + ".json");
         File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new { Widgets = new[] { new { Kind = "Metric", Value = "1", ThemeMode = mode } } }));
         try { Assert.Equal(expected, Assert.Single(BgInfoConfigurationJson.Load(path).Widgets).ThemeMode); }
