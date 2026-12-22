@@ -11,11 +11,12 @@ public partial class BgInfoGenerator {
     public string Generate(BgInfoConfiguration config) {
         if (config == null) throw new ArgumentNullException(nameof(config));
         using var generation = BgInfoGenerationLease.Acquire();
-        using var timeLimit = new SystemInfoTimeLimit(SystemInfoTimeLimit.PerRun);
+        var timeLimit = new SystemInfoTimeLimit(SystemInfoTimeLimit.PerRun);
         string output;
         try {
             output = GenerateCore(config);
         } finally {
+            timeLimit.Dispose();
             config.LiveTheme?.Reset(config);
         }
         if (timeLimit.WasReached) {

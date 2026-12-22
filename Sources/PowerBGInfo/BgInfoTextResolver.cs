@@ -146,11 +146,11 @@ internal sealed class BgInfoTextResolver {
             case BgInfoTableWidget table:
                 var statusColumn = string.IsNullOrWhiteSpace(table.StatusColumn) ? -1
                     : table.Columns.FindIndex(name => string.Equals(name, table.StatusColumn, StringComparison.OrdinalIgnoreCase));
-                var authoredHeader = statusColumn < 0 ? null : table.Columns[statusColumn];
+                var authoredHeaders = table.Columns.ToArray();
                 scope.SetAll(table.Columns, path + ".Columns");
                 scope.Set(table.StatusColumn, value => table.StatusColumn = value, path + ".StatusColumn");
-                if (statusColumn >= 0 && table.Columns[statusColumn] != authoredHeader) {
-                    // The status column is found by its header, so a filled header must be neither blank nor the same as another one.
+                if (statusColumn >= 0 && !table.Columns.SequenceEqual(authoredHeaders)) {
+                    // The status column is found by its header, so filling headers must not leave it blank or the same as another one.
                     var name = string.IsNullOrWhiteSpace(table.Columns[statusColumn]) ? SystemInfoProvider.Unknown : table.Columns[statusColumn];
                     var others = table.Columns.Where((_, index) => index != statusColumn).ToArray();
                     var header = name;

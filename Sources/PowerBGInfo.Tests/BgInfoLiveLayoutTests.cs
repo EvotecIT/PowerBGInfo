@@ -184,19 +184,22 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
         }
     }
 
-    [Fact]
-    public void AFilledStatusHeaderStaysApartFromOtherColumns() {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheStatusHeaderStaysApartFromOtherColumns(bool statusIsFilled) {
         var host = SystemInfoProvider.GetValue("HostName");
         var config = new BgInfoConfiguration();
-        var table = new BgInfoTableWidget { StatusColumn = "{{HostName}}" };
-        table.Columns.AddRange(new[] { host, "{{HostName}}" });
+        var (other, status) = statusIsFilled ? (host, "{{HostName}}") : ("{{HostName}}", host);
+        var table = new BgInfoTableWidget { StatusColumn = status };
+        table.Columns.AddRange(new[] { other, status });
         config.Widgets.Add(table);
         using (new BgInfoTextResolver().Fill(config)) {
             Assert.Equal(new[] { host, host + " 2" }, table.Columns);
             Assert.Equal(host + " 2", table.StatusColumn);
         }
-        Assert.Equal(new[] { host, "{{HostName}}" }, table.Columns);
-        Assert.Equal("{{HostName}}", table.StatusColumn);
+        Assert.Equal(new[] { other, status }, table.Columns);
+        Assert.Equal(status, table.StatusColumn);
     }
 
     [Fact]
