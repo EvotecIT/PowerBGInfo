@@ -62,11 +62,11 @@ internal sealed class PortableSystemInfoProvider : IBgInfoSystemInfoProvider {
             case "LOGGEDONUSER": return SessionUser.Resolve(() => null);
             case "ASSETTAG": return PortableMachineFacts.ReadFirmware("chassis_asset_tag");
             case "SERIALNUMBER": return PortableMachineFacts.ReadFirmware("product_serial");
-            case "NETWORKADAPTER": return PrimaryNetworkAdapter.Read().Name;
-            case "NETWORKTYPE": return PrimaryNetworkAdapter.Read().Type;
-            case "MACADDRESS": return PrimaryNetworkAdapter.Read().MacAddress;
-            case "DEFAULTGATEWAY": return PrimaryNetworkAdapter.Read().Gateway;
-            case "DNSSERVERS": return PrimaryNetworkAdapter.Read().DnsServers;
+            case "NETWORKADAPTER": return PrimaryNetworkAdapter.Read(preferIPv4: true).Name;
+            case "NETWORKTYPE": return PrimaryNetworkAdapter.Read(preferIPv4: true).Type;
+            case "MACADDRESS": return PrimaryNetworkAdapter.Read(preferIPv4: true).MacAddress;
+            case "DEFAULTGATEWAY": return PrimaryNetworkAdapter.Read(preferIPv4: true).Gateway;
+            case "DNSSERVERS": return PrimaryNetworkAdapter.Read(preferIPv4: true).DnsServers;
             case "DISKSUMMARY": return SystemInfoProvider.FormatDiskSummary(ReadDisks());
             default: return string.Empty;
         }

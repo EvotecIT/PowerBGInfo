@@ -38,7 +38,9 @@ internal static class BgInfoJsonTree {
         if (left is IList<object?> leftList && right is IList<object?> rightList) {
             return leftList.Count == rightList.Count && leftList.Zip(rightList, AreEqual).All(equal => equal);
         }
-        return ScalarText(left) == ScalarText(right);
+        // An object or list has no scalar text, so it must not look the same as a missing value.
+        if (left == null || right == null) return left == null && right == null;
+        return ScalarText(left) is { } text && text == ScalarText(right);
     }
 
     /// <summary>The text of a string or number, or null for anything else.</summary>

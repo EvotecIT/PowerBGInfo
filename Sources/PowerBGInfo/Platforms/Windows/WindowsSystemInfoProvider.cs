@@ -22,7 +22,7 @@ internal sealed partial class WindowsSystemInfoProvider : IBgInfoSystemInfoProvi
     private static readonly FactCache<string> FqdnCache = new(LoadFqdn, value => !string.IsNullOrWhiteSpace(value));
     private static readonly FactCache<string> MachineDomainCache = new(LoadMachineDomain, value => value != Unknown);
 
-    private static readonly FactCache<PrimaryNetworkAdapter> AdapterCache = new(PrimaryNetworkAdapter.Read, value => value.WasRead);
+    private static readonly FactCache<PrimaryNetworkAdapter> AdapterCache = new(() => PrimaryNetworkAdapter.Read(), value => value.WasRead);
     private static readonly FactCache<string> AssetTagCache = new(() => ReadFirmware("SELECT SMBIOSAssetTag FROM Win32_SystemEnclosure", "SMBIOSAssetTag"), value => value != Unknown);
     private static readonly FactCache<string> SerialNumberCache = new(() => ReadFirmware("SELECT SerialNumber FROM Win32_BIOS", "SerialNumber"), value => value != Unknown);
 

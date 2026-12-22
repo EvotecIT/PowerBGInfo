@@ -257,7 +257,7 @@ public static partial class BgInfoConfigurationJson {
             Theme = theme?.Preset.ToString(),
             ThemeMode = theme?.Mode.ToString(),
             ThemeAccent = theme?.Accent is { } themeAccent ? BgInfoColorParser.ToHex(themeAccent) : null,
-            Scale = theme == null ? null : theme.Scale?.ToString("0.##", CultureInfo.InvariantCulture) ?? "Auto",
+            Scale = theme == null ? null : theme.Scale?.ToString("R", CultureInfo.InvariantCulture) ?? "Auto",
             FilePath = configuration.FilePath,
             OutputFileName = configuration.OutputFileName,
             ConfigurationDirectory = configuration.ConfigurationDirectory,

@@ -43,9 +43,9 @@ internal sealed class BgInfoLiveTheme {
 
     /// <summary>Applies the theme for an output size. Values changed in code since loading are kept.</summary>
     public void FitTo(BgInfoConfiguration config, int width, int height) {
-        if (!IsAutoScale) return;
         var scale = ScaleFor(width, height);
-        if (scale == _theme.Scale) return;
+        foreach (var visual in config.VisualCanvases) if (visual != null) visual.ScreenScale = scale;
+        if (!IsAutoScale || scale == _theme.Scale) return;
         KeepChanges(config);
         Apply(config, scale);
     }

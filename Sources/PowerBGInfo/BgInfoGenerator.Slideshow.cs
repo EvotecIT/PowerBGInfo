@@ -59,7 +59,7 @@ public partial class BgInfoGenerator
         var chartValues = ResolveAllChartValues(config, DateTimeOffset.UtcNow);
         for (int i = 0; i < sourcePaths.Length; i++)
         {
-            if (config.LiveTheme is { IsAutoScale: true } theme)
+            if (config.LiveTheme is { } theme)
             {
                 using var source = _imageService.Load(sourcePaths[i]);
                 var fillsScreen = config.UseScreenCoordinates && config.WallpaperFit is DesktopWallpaperPosition.Fill or DesktopWallpaperPosition.Stretch;

@@ -42,7 +42,7 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
               "Theme": "Orchd", "Scale": "Auto",
               "Background": { "Color": "#102030", "Width": 200, "Height": 100 },
               "Entries": [ { "Name": "{{HostNam}} {{HostNam}}", "BuiltinValue": "OSNme", "ValueColor": "rde" } ],
-              "Widgets": [ { "Kind": "Mermaid", "Definition": "flowchart LR\n a{{Text}} --> b" } ]
+              "Widgets": [ { "Kind": "Mermaid", "Definition": "flowchart LR\n a{{Text}} --> b[\"{{HostNam}}\"]" } ]
             }
             """, warnings);
         Render(config, warnings);
@@ -52,7 +52,8 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
             text => Assert.StartsWith("Entries[0].ValueColor: 'rde'", text),
             text => Assert.StartsWith("Theme: 'Orchd'", text),
             text => Assert.StartsWith("Entries[0].Name: '{{HostNam}}' is not a known value. Did you mean 'HostName'?", text),
-            text => Assert.StartsWith("Entries[0].BuiltinValue: 'OSNme' is not a built-in value. Did you mean 'OSName'?", text));
+            text => Assert.StartsWith("Entries[0].BuiltinValue: 'OSNme' is not a built-in value. Did you mean 'OSName'?", text),
+            text => Assert.StartsWith("Widgets[0].Definition: '{{HostNam}}'", text));
     }
 
     private static int PlaceholderCount(BgInfoConfiguration config) =>
@@ -101,6 +102,25 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
     }
 
     [Fact]
+    public void AFixedScaleGrowsTilesWithTheirText() {
+        var small = Load(Themed("1", 1920, 1080));
+        var large = Load(Themed("2", 1920, 1080));
+        foreach (var config in new[] { small, large }) config.LiveTheme!.FitTo(config, 1920, 1080);
+
+        Assert.InRange((double)BgInfoVisualCanvasRenderer.MeasureRegionHeight(large.VisualCanvases[0], 1080) /
+            BgInfoVisualCanvasRenderer.MeasureRegionHeight(small.VisualCanvases[0], 1080), 1.97, 2.03);
+    }
+
+    [Fact]
+    public void AValueAddedInCodeIsNotMistakenForAMissingOne() {
+        var added = new Dictionary<string, object?> { ["Warning"] = 80 };
+
+        Assert.False(BgInfoJsonTree.AreEqual(added, null));
+        Assert.False(BgInfoJsonTree.AreEqual(null, new List<object?>()));
+        Assert.True(BgInfoJsonTree.AreEqual(null, null));
+    }
+
+    [Fact]
     public void ExplicitSettingsAndLaterChangesOverrideTheThemeAndScale() {
         var config = Load(Themed("\"Auto\"", 3840, 2160, "\"FontSize\": 12, \"ValueColor\": \"#123456\","));
         config.Charts[0].Padding = 3;
@@ -134,7 +154,7 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
         var path = Path.Combine(_folder, "defaults.json");
         var config = Load("""
             {
-              "Theme": "Orchid", "Scale": 2,
+              "Theme": "Orchid", "Scale": 1.23456,
               "Background": { "Pattern": "None", "Glows": [] },
               "Charts": [ { "Values": [ 1 ], "CornerRadius": 0 } ],
               "Topologies": [ { "Padding": 20 } ],
@@ -146,6 +166,7 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
         BgInfoConfigurationJson.Save(config, path);
         var saved = BgInfoConfigurationJson.Load(path);
 
+        Assert.Equal(1.23456, saved.LiveTheme!.Scale);
         Assert.Equal(BgInfoBackgroundPattern.None, saved.Background!.Pattern);
         Assert.Empty(saved.Background.Glows);
         Assert.Equal(0, saved.Charts[0].CornerRadius);
@@ -187,6 +208,7 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
     [Theory]
     [InlineData(new byte[] { 0x30, 0xC5, 0x99, 0x00, 0x0A, 0x7C }, "30-C5-99-00-0A-7C")]
     [InlineData(new byte[] { 2, 0, 0, 0, 0, 0 }, "")]
+    [InlineData(new byte[] { 0x10, 0, 0, 0, 0, 0 }, "10-00-00-00-00-00")]
     [InlineData(new byte[0], "")]
     public void HiddenOrMissingHardwareAddressesStayEmpty(byte[] address, string expected) =>
         Assert.Equal(expected, PrimaryNetworkAdapter.FormatMac(address));

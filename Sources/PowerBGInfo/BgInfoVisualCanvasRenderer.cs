@@ -291,9 +291,9 @@ internal static partial class BgInfoVisualCanvasRenderer {
         var marginX = Math.Min(requestedMarginX, Math.Max(0, (width - minimumRailWidth * 2 - 96) / 2));
         var laneGap = Math.Min(48, Math.Max(0, (width - marginX * 2 - 2) / 2));
         var railBudget = Math.Max(1, (width - (marginX * 2) - laneGap * 2) / 2);
-        // The tile text scale is applied to these defaults later, so an output scale must not count twice.
-        var designHeight = height / visual.OutputScale;
-        var templateTileWidth = Math.Min(Clamp(ApplyTileWidthPreset(visual.LayoutPreset, width / visual.OutputScale * 0.18), Math.Min(180, railBudget), Math.Min(560, railBudget)), railBudget);
+        // The tile text scale is applied to these defaults later, so the screen size must not count twice.
+        var designHeight = height / visual.ScreenScale;
+        var templateTileWidth = Math.Min(Clamp(ApplyTileWidthPreset(visual.LayoutPreset, width / visual.ScreenScale * 0.18), Math.Min(180, railBudget), Math.Min(560, railBudget)), railBudget);
         var tileHeight = Clamp(ApplyTileHeightPreset(visual.LayoutPreset, designHeight * 0.092), Math.Min(56, designHeight * 0.18), Math.Min(140, designHeight * 0.26));
         var tileGap = ResolveTileGap(visual, Clamp(ApplyTileGapPreset(visual.LayoutPreset, designHeight * 0.018), Math.Min(8, designHeight * 0.02), Math.Min(28, designHeight * 0.045)));
         var requestedRailY = visual.RailMarginY.HasValue ? Math.Max(0, visual.RailMarginY.Value) : Clamp(height * 0.16, Math.Min(32, height * 0.08), Math.Min(190, height * 0.25));

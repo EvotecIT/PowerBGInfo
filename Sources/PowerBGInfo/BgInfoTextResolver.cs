@@ -27,18 +27,16 @@ internal sealed class BgInfoTextResolver {
 
     /// <summary>Fills known placeholders. Unknown ones are reported and stay as written, or become empty in a repeated entry.</summary>
     public string Text(string? text, string path, IReadOnlyDictionary<string, string>? item = null) =>
-        Replace(Placeholder, text, path, item, reportUnknown: true);
+        Replace(Placeholder, text, path, item);
 
-    private string Replace(Regex pattern, string? text, string path, IReadOnlyDictionary<string, string>? item, bool reportUnknown) {
+    private string Replace(Regex pattern, string? text, string path, IReadOnlyDictionary<string, string>? item) {
         if (string.IsNullOrEmpty(text) || text!.IndexOf("{{", StringComparison.Ordinal) < 0) return text ?? string.Empty;
         return pattern.Replace(text, match => {
             var name = match.Groups["name"].Value;
             if (item != null && item.TryGetValue(name, out var value)) return value;
             if (SystemInfoProvider.IsBuiltin(name)) return Read(name);
-            if (reportUnknown) {
-                var known = item == null ? SystemInfoProvider.BuiltinNames : item.Keys.Concat(SystemInfoProvider.BuiltinNames);
-                Report($"{path}: '{match.Value}' is not a known value.{BgInfoNameSuggestion.For(name, known)}");
-            }
+            var known = item == null ? SystemInfoProvider.BuiltinNames : item.Keys.Concat(SystemInfoProvider.BuiltinNames);
+            Report($"{path}: '{match.Value}' is not a known value.{BgInfoNameSuggestion.For(name, known)}");
             return item == null ? match.Value : string.Empty;
         });
     }
@@ -181,7 +179,7 @@ internal sealed class BgInfoTextResolver {
 
         public void Set(string? text, Action<string> assign, string path, bool mermaid = false) {
             if (text == null) return;
-            var filled = _resolver.Replace(mermaid ? MermaidPlaceholder : Placeholder, text, path, null, reportUnknown: !mermaid);
+            var filled = _resolver.Replace(mermaid ? MermaidPlaceholder : Placeholder, text, path, null);
             if (!string.Equals(filled, text, StringComparison.Ordinal)) Swap(text, filled, assign);
         }
 
