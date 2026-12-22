@@ -27,7 +27,17 @@ public static partial class BgInfoConfigurationJson {
     /// <param name="path">Path to the JSON configuration file.</param>
     /// <param name="baseDirectoryOverride">Optional directory used to resolve relative paths instead of the JSON file location.</param>
     /// <returns>Configured BGInfo settings.</returns>
-    public static BgInfoConfiguration Load(string path, string? baseDirectoryOverride = null) {
+    public static BgInfoConfiguration Load(string path, string? baseDirectoryOverride = null) =>
+        Load(path, baseDirectoryOverride, null);
+
+    /// <summary>
+    /// Loads a BGInfo configuration from JSON and reports mistakes that would otherwise leave something blank.
+    /// </summary>
+    /// <param name="path">Path to the JSON configuration file.</param>
+    /// <param name="baseDirectoryOverride">Optional directory used to resolve relative paths instead of the JSON file location.</param>
+    /// <param name="warning">Receives one message per unknown key or unusable value, with its place in the file.</param>
+    /// <returns>Configured BGInfo settings.</returns>
+    public static BgInfoConfiguration Load(string path, string? baseDirectoryOverride, Action<string>? warning) {
         if (string.IsNullOrWhiteSpace(path)) {
             throw new ArgumentException("Configuration path is required.", nameof(path));
         }
@@ -35,7 +45,16 @@ public static partial class BgInfoConfigurationJson {
         var resolvedPath = Path.GetFullPath(path);
         var json = File.ReadAllText(resolvedPath);
         var model = Deserialize(json);
-        return MapToConfiguration(model, resolvedPath, baseDirectoryOverride);
+        var tree = BgInfoJsonTree.Parse(json);
+        var report = warning ?? (_ => { });
+        CheckKeys(tree, typeof(BgInfoConfigurationFile), string.Empty, report);
+
+        var theme = ReadTheme(model, report, out var scale, out var accent);
+        if (theme != null) InheritThemeMode(model, theme.Mode);
+        var configuration = MapToConfiguration(model, resolvedPath, baseDirectoryOverride);
+        if (theme != null) _ = new BgInfoLiveTheme(theme, scale, accent, configuration, tree);
+        else ApplyRolesWithoutTheme(configuration, report);
+        return configuration;
     }
 
     /// <summary>
@@ -51,6 +70,11 @@ public static partial class BgInfoConfigurationJson {
 
         var model = MapFromConfiguration(configuration);
         var json = Serialize(model);
+        if (configuration.LiveTheme != null) {
+            var tree = BgInfoJsonTree.Parse(json);
+            configuration.LiveTheme.RemoveThemeValues(configuration, tree);
+            json = BgInfoJsonTree.Write(tree);
+        }
         File.WriteAllText(path, json);
     }
 
@@ -226,7 +250,14 @@ public static partial class BgInfoConfigurationJson {
     }
 
     private static BgInfoConfigurationFile MapFromConfiguration(BgInfoConfiguration configuration) {
+        var theme = configuration.LiveTheme;
+        // A theme changes these defaults, so a value equal to the ordinary default still has to be written.
+        var themed = theme != null;
         var model = new BgInfoConfigurationFile {
+            Theme = theme?.Preset.ToString(),
+            ThemeMode = theme?.Mode.ToString(),
+            ThemeAccent = theme?.Accent is { } themeAccent ? BgInfoColorParser.ToHex(themeAccent) : null,
+            Scale = theme == null ? null : theme.Scale?.ToString("R", CultureInfo.InvariantCulture) ?? "Auto",
             FilePath = configuration.FilePath,
             OutputFileName = configuration.OutputFileName,
             ConfigurationDirectory = configuration.ConfigurationDirectory,
@@ -290,6 +321,8 @@ public static partial class BgInfoConfigurationJson {
                     ForEach = entry.ForEach,
                     Color = entry.Color.HasValue ? BgInfoColorParser.ToHex(entry.Color.Value) : null,
                     FontSize = entry.FontSize,
+                    FontScale = entry.FontScale,
+                    Role = entry.Role == BgInfoTextRole.None ? null : entry.Role.ToString(),
                     FontFamilyName = entry.FontFamilyName,
                     Bold = entry.Bold,
                     FontWeight = entry.FontWeight,
@@ -348,7 +381,7 @@ public static partial class BgInfoConfigurationJson {
                     UseHistory = chart.UseHistory,
                     AppendValues = chart.AppendValues,
                     BackgroundColor = chart.BackgroundColor.HasValue ? BgInfoColorParser.ToHex(chart.BackgroundColor.Value) : null,
-                    CornerRadius = chart.CornerRadius > 0 ? chart.CornerRadius : null,
+                    CornerRadius = themed || chart.CornerRadius > 0 ? chart.CornerRadius : null,
                     BorderColor = chart.BorderColor.HasValue ? BgInfoColorParser.ToHex(chart.BorderColor.Value) : null,
                     LineColor = chart.LineColor.HasValue ? BgInfoColorParser.ToHex(chart.LineColor.Value) : null,
                     FillColor = chart.FillColor.HasValue ? BgInfoColorParser.ToHex(chart.FillColor.Value) : null,
@@ -437,8 +470,8 @@ public static partial class BgInfoConfigurationJson {
                     Scale = topology.Scale == 1 ? null : topology.Scale,
                     BackgroundColor = topology.BackgroundColor.HasValue ? BgInfoColorParser.ToHex(topology.BackgroundColor.Value) : null,
                     BorderColor = topology.BorderColor.HasValue ? BgInfoColorParser.ToHex(topology.BorderColor.Value) : null,
-                    CornerRadius = topology.CornerRadius > 0 ? topology.CornerRadius : null,
-                    Padding = topology.Padding == 20 ? null : topology.Padding,
+                    CornerRadius = themed || topology.CornerRadius > 0 ? topology.CornerRadius : null,
+                    Padding = !themed && topology.Padding == 20 ? null : topology.Padding,
                     TitleColor = topology.TitleColor.HasValue ? BgInfoColorParser.ToHex(topology.TitleColor.Value) : null,
                     TitleFontSize = topology.TitleFontSize,
                     TitleFontWeight = topology.TitleFontWeight,
@@ -487,7 +520,7 @@ public static partial class BgInfoConfigurationJson {
                     HeroBadgeBottom = visual.HeroBadgeBottom.HasValue ? BgInfoColorParser.ToHex(visual.HeroBadgeBottom.Value) : null,
                     HeroBadgeTextColor = visual.HeroBadgeTextColor.HasValue ? BgInfoColorParser.ToHex(visual.HeroBadgeTextColor.Value) : null,
                     HeroBadgeVisible = visual.HeroBadgeVisible,
-                    HeroContentVisible = visual.HeroContentVisible ? null : false,
+                    HeroContentVisible = visual.HeroContentVisible && !themed ? null : visual.HeroContentVisible,
                     HeroBadgeText = string.Equals(visual.HeroBadgeText, ">_", StringComparison.Ordinal) ? null : visual.HeroBadgeText,
                     HeroBadgeImagePath = string.IsNullOrWhiteSpace(visual.HeroBadgeImagePath) ? null : visual.HeroBadgeImagePath,
                     HeroBadgeImageFit = visual.HeroBadgeImageFit == BgInfoImageFit.Contain ? null : visual.HeroBadgeImageFit.ToString(),
@@ -509,7 +542,7 @@ public static partial class BgInfoConfigurationJson {
                     CenterTileOffsetX = visual.CenterTileOffsetX == 0 ? null : visual.CenterTileOffsetX,
                     CenterTileOffsetY = visual.CenterTileOffsetY == 0 ? null : visual.CenterTileOffsetY,
                     TileTextFitPolicy = visual.TileTextFitPolicy == BgInfoVisualCanvasTileTextFitPolicy.Auto ? null : visual.TileTextFitPolicy.ToString(),
-                    TileTextScale = visual.TileTextScale == 1 ? null : ValidateTileTextScale(visual.TileTextScale),
+                    TileTextScale = !themed && visual.TileTextScale == 1 ? null : ValidateTileTextScale(visual.TileTextScale),
                     FeatureOffsetX = visual.FeatureOffsetX == 0 ? null : visual.FeatureOffsetX,
                     FeatureOffsetY = visual.FeatureOffsetY == 0 ? null : visual.FeatureOffsetY,
                     Transparent = visual.Transparent,
@@ -541,7 +574,7 @@ public static partial class BgInfoConfigurationJson {
             }
         }
 
-        model.Background = MapBackgroundFile(configuration.Background);
+        model.Background = MapBackgroundFile(configuration.Background, themed);
         WriteExtensions(configuration, model);
         return model;
     }
@@ -575,6 +608,8 @@ public static partial class BgInfoConfigurationJson {
         ApplyColor(model.Color, value => entry.Color = value);
         ApplyColor(model.ValueColor, value => entry.ValueColor = value);
         if (model.FontSize.HasValue) entry.FontSize = model.FontSize.Value;
+        if (model.FontScale.HasValue) entry.FontScale = model.FontScale.Value;
+        ApplyEnum<BgInfoTextRole>(model.Role, value => entry.Role = value);
         if (!string.IsNullOrWhiteSpace(model.FontFamilyName)) entry.FontFamilyName = model.FontFamilyName;
         if (model.Bold.HasValue) entry.Bold = model.Bold.Value;
         if (model.FontWeight.HasValue) entry.FontWeight = model.FontWeight.Value;
@@ -1173,6 +1208,11 @@ public static partial class BgInfoConfigurationJson {
     }
 
     internal sealed class BgInfoConfigurationFile {
+        public string? Theme { get; set; }
+        public string? ThemeMode { get; set; }
+        public string? ThemeAccent { get; set; }
+        /// <summary>"Auto" or a number.</summary>
+        public object? Scale { get; set; }
         public string? FilePath { get; set; }
         public string? OutputFileName { get; set; }
         public string? ConfigurationDirectory { get; set; }
@@ -1246,6 +1286,8 @@ public static partial class BgInfoConfigurationJson {
         public string? Value { get; set; }
         public string? BuiltinValue { get; set; }
         public string? ForEach { get; set; }
+        public string? Role { get; set; }
+        public double? FontScale { get; set; }
         public string? Color { get; set; }
         public float? FontSize { get; set; }
         public string? FontFamilyName { get; set; }
@@ -1542,6 +1584,8 @@ public static partial class BgInfoConfigurationJson {
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     WriteIndented = true)]
 [JsonSerializable(typeof(BgInfoConfigurationJson.BgInfoConfigurationFile))]
+[JsonSerializable(typeof(string))]
+[JsonSerializable(typeof(JsonElement))]
 internal sealed partial class BgInfoConfigurationJsonSerializerContext : JsonSerializerContext {
 }
 #endif

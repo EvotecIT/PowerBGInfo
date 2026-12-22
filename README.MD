@@ -435,6 +435,30 @@ widgets, layout and target settings. It does not keep PowerShell code: a
 `foreach` or a data function runs once at export and its results are
 stored as fixed values. Sample files are in `Examples/Configuration`.
 
+### Layouts that need no script
+
+A JSON file can name a theme and read its values on each computer, so the
+same file fits every machine and screen size:
+
+```json
+{
+  "Theme": "Orchid",
+  "ThemeMode": "Light",
+  "Scale": "Auto",
+  "Background": {},
+  "Entries": [
+    { "Name": "Need help?", "FontScale": 5, "FontWeight": 600 },
+    { "Name": "Call 555-0100 and give the name {{HostName}}", "Role": "Accent" },
+    { "Name": "Serial", "Value": "{{SerialNumber}}" }
+  ]
+}
+```
+
+`Examples/Configuration/PowerBGInfo.HelpDesk.json` is a complete help desk
+wallpaper built this way. Replace the contact details and deploy it.
+[Layouts, themes, widgets and charts](https://evotec.xyz/projects/powerbginfo/docs/layouts-and-overlays/#live-json-layouts)
+lists the keys.
+
 The NativeAOT CLI resolves `CpuName` and `RAMSize` through Windows when WMI
 is unavailable. In that case, `RAMSize` reports total installed memory;
 per-module memory sizes, speed and part numbers still require WMI. Other

@@ -1,26 +1,26 @@
 using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
 
 namespace PowerBGInfo;
 
 internal static partial class BgInfoVariableResolver {
-    private static readonly Regex TemplatePattern = new(@"\{\{\s*(?<name>[A-Za-z0-9_]+)\s*\}\}", RegexOptions.Compiled);
-
-    public static IReadOnlyList<BgInfoEntry> ExpandEntries(BgInfoConfiguration configuration) {
+    public static IReadOnlyList<BgInfoEntry> ExpandEntries(BgInfoConfiguration configuration, BgInfoTextResolver? text = null) {
         if (configuration == null) throw new ArgumentNullException(nameof(configuration));
 
         var variableValues = ResolveVariables(configuration.Variables);
-        return ExpandEntries(configuration, variableValues);
+        return ExpandEntries(configuration, variableValues, text);
     }
 
-    internal static IReadOnlyList<BgInfoEntry> ExpandEntries(BgInfoConfiguration configuration, IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> variableValues) {
+    internal static IReadOnlyList<BgInfoEntry> ExpandEntries(BgInfoConfiguration configuration, IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> variableValues, BgInfoTextResolver? text = null) {
         if (configuration == null) throw new ArgumentNullException(nameof(configuration));
 
+        text ??= new BgInfoTextResolver();
         var entries = new List<BgInfoEntry>();
-        foreach (var entry in configuration.Entries) {
+        for (var index = 0; index < configuration.Entries.Count; index++) {
+            var entry = configuration.Entries[index];
+            var path = $"Entries[{index}]";
             if (string.IsNullOrWhiteSpace(entry.ForEach)) {
-                entries.Add(CloneEntry(entry));
+                entries.Add(ResolveEntry(entry, text, path));
                 continue;
             }
 
@@ -29,7 +29,7 @@ internal static partial class BgInfoVariableResolver {
             }
 
             foreach (var item in items) {
-                entries.Add(ExpandEntry(entry, item));
+                entries.Add(ExpandEntry(entry, item, text, path));
             }
         }
 
@@ -58,27 +58,26 @@ internal static partial class BgInfoVariableResolver {
         };
     }
 
-    internal static string RenderTemplate(string? template, IReadOnlyDictionary<string, string> context) {
-        if (string.IsNullOrWhiteSpace(template)) {
-            return string.Empty;
+    /// <summary>Fills an entry that is not repeated. Its built-in value becomes the text to draw.</summary>
+    private static BgInfoEntry ResolveEntry(BgInfoEntry entry, BgInfoTextResolver text, string path) {
+        var resolved = CloneEntry(entry);
+        resolved.Name = text.Text(entry.Name, path + ".Name");
+        if (entry.Type != BgInfoEntryType.Value) return resolved;
+        if (!string.IsNullOrWhiteSpace(entry.BuiltinValue)) {
+            resolved.Value = text.Builtin(entry.BuiltinValue!, path + ".BuiltinValue");
+            resolved.BuiltinValue = null;
+        } else if (entry.Value != null) {
+            resolved.Value = text.Text(entry.Value, path + ".Value");
         }
-
-        return TemplatePattern.Replace(template, match => {
-            var key = match.Groups["name"].Value;
-            if (context.TryGetValue(key, out var value)) {
-                return value;
-            }
-
-            return SystemInfoProvider.GetValue(key);
-        });
+        return resolved;
     }
 
-    private static BgInfoEntry ExpandEntry(BgInfoEntry entry, IReadOnlyDictionary<string, string> context) {
+    private static BgInfoEntry ExpandEntry(BgInfoEntry entry, IReadOnlyDictionary<string, string> context, BgInfoTextResolver text, string path) {
         var expanded = CloneEntry(entry);
         expanded.ForEach = null;
-        expanded.Name = RenderTemplate(entry.Name, context);
+        expanded.Name = text.Text(entry.Name, path + ".Name", context);
         if (entry.Type == BgInfoEntryType.Value) {
-            expanded.Value = RenderTemplate(entry.Value, context);
+            expanded.Value = text.Text(entry.Value, path + ".Value", context);
             expanded.BuiltinValue = null;
         }
         return expanded;
@@ -93,6 +92,8 @@ internal static partial class BgInfoVariableResolver {
             ForEach = entry.ForEach,
             Color = entry.Color,
             FontSize = entry.FontSize,
+            FontScale = entry.FontScale,
+            Role = entry.Role,
             FontFamilyName = entry.FontFamilyName,
             Bold = entry.Bold,
             FontWeight = entry.FontWeight,

@@ -33,6 +33,7 @@ public partial class BgInfoGenerator
             if (height <= 0) height = monitorSize.Height;
         }
 
+        config.LiveTheme?.FitTo(config, width, height);
         return BgInfoBackgroundRenderer.Render(background, width, height, imagePath);
     }
 

@@ -16,6 +16,7 @@ public partial class BgInfoGenerator
 {
     private readonly ImageService _imageService;
     private readonly IWallpaperService _wallpaperService;
+    private BgInfoTextResolver _text = new();
     private static readonly HashSet<string> SlideshowImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".bmp",
@@ -44,6 +45,7 @@ public partial class BgInfoGenerator
 
     private string GenerateCore(BgInfoConfiguration config)
     {
+        _text = new BgInfoTextResolver(Warning);
         var desktop = _wallpaperService as WallpaperService;
         var applyCurrentWallpaper = desktop?.ValidateTarget(config) ?? true;
         var targetGuard = _wallpaperService as IWallpaperTargetGuard;
@@ -139,9 +141,19 @@ public partial class BgInfoGenerator
             : hasBaseImage
                 ? _imageService.Load(imagePath!)
                 : CreateBaseImage(config, getMonitors(), outputPath);
+        if (config.UseScreenCoordinates && config.Target != BgInfoTarget.File && config.WallpaperFit is DesktopWallpaperPosition.Fill or DesktopWallpaperPosition.Stretch)
+        {
+            // The image is resized to the screen before drawing, so the screen decides the scale.
+            var (screenWidth, screenHeight) = GetMonitorSize(getMonitors(), config.MonitorIndex);
+            config.LiveTheme?.FitTo(config, screenWidth, screenHeight);
+        }
+        else
+        {
+            config.LiveTheme?.FitTo(config, image.Width, image.Height);
+        }
         var pristineDesktopBackground = config.HasSynthesizedDesktopBackground ? image.Composition.ToPng() : null;
 
-        var expandedEntries = BgInfoVariableResolver.ExpandEntries(config);
+        var expandedEntries = BgInfoVariableResolver.ExpandEntries(config, _text);
         var entryLayouts = BuildEntryLayouts(image, config, expandedEntries);
         var (highestWidth, totalWidth) = MeasureTextColumns(
             entryLayouts.Select(layout => (layout.Entry.Type == BgInfoEntryType.Label, layout.LabelWidth, layout.ValueWidth)),
@@ -278,10 +290,14 @@ public partial class BgInfoGenerator
 
         var chartValues = ResolveAllChartValues(config, DateTimeOffset.UtcNow);
         var placements = ResolveRegionPlacements(image.Width, image.Height, config, textBlock, chartValues);
-        RenderCharts(image, config, textBlock, placements, chartValues);
-        RenderTopologies(image, config, placements);
-        RenderVisualCanvases(image, config, placements);
-        RenderWidgets(image, config, placements);
+        // Chart history is keyed by the authored title, so text is filled only while drawing.
+        using (_text.Fill(config))
+        {
+            RenderCharts(image, config, textBlock, placements, chartValues);
+            RenderTopologies(image, config, placements);
+            RenderVisualCanvases(image, config, placements);
+            RenderWidgets(image, config, placements);
+        }
         RenderImages(image, config);
 
         _imageService.Save(image, outputPath);

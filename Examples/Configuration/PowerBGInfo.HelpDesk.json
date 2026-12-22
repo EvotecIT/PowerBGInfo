@@ -1,0 +1,32 @@
+{
+  "Theme": "Orchid",
+  "ThemeMode": "Light",
+  "Scale": "Auto",
+  "ConfigurationDirectory": "Output",
+  "OutputFileName": "PowerBGInfo.HelpDesk.png",
+  "TextPosition": "MiddleLeft",
+  "Background": {},
+  "Layout": { "ColumnAlignment": "Center" },
+  "Entries": [
+    { "Name": "IT SERVICE DESK", "Role": "Accent", "FontScale": 0.95, "FontWeight": 700 },
+    { "Name": "Need help?", "FontScale": 5.2, "FontWeight": 600 },
+    { "Name": "Call 555-0100, extension 4357", "Role": "Accent", "FontScale": 2.35, "FontWeight": 600 },
+    { "Name": "Have the computer name on the right ready.", "Role": "Muted", "FontScale": 1.3 },
+    { "Name": "Portal", "Value": "help.contoso.com" },
+    { "Name": "Teams", "Value": "#it-help" },
+    { "Name": "Walk-in", "Value": "Building B, room 012" },
+    { "Name": "Hours", "Value": "Monday–Friday, 07:00–19:00" }
+  ],
+  "VisualCanvases": [
+    {
+      "Region": "Right",
+      "Tiles": [
+        { "IconKind": "Computer", "SurfaceStyle": "Glass", "Label": "COMPUTER NAME", "Value": "{{HostName}}", "Detail": "{{Domain}}" },
+        { "IconKind": "Shield", "SurfaceStyle": "Glass", "Label": "ASSET TAG", "Value": "{{AssetTag}}", "Detail": "Serial {{SerialNumber}}" },
+        { "IconKind": "Network", "SurfaceStyle": "Glass", "Label": "IP ADDRESS", "Value": "{{IPv4Address}}", "Detail": "{{NetworkType}} · {{MacAddress}}" },
+        { "IconKind": "User", "SurfaceStyle": "Glass", "Label": "SIGNED IN AS", "Value": "{{LoggedOnUser}}", "Detail": "Up for {{Uptime}}" },
+        { "IconKind": "OperatingSystem", "SurfaceStyle": "Glass", "Label": "OPERATING SYSTEM", "Value": "{{OSName}}", "Detail": "Build {{OSBuild}}" }
+      ]
+    }
+  ]
+}

@@ -119,7 +119,7 @@ internal static class Program {
                 config = loadResult.Configuration;
                 scriptDirectory = loadResult.ScriptDirectory;
             } else {
-                config = BgInfoConfigurationJson.Load(configPath!);
+                config = BgInfoConfigurationJson.Load(configPath!, null, message => Console.Error.WriteLine("Warning: " + message));
             }
 
             if (!string.IsNullOrWhiteSpace(outputFileName)) {

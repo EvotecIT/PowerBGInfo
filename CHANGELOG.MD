@@ -19,6 +19,11 @@
 - `New-BGInfoTreemap -ColorProperty` colors each rectangle by a second measure, for example CPU while the size is memory. With `-WarningThreshold`, `-CriticalThreshold` and `-ThresholdDirection` the colors are the status colors (healthy rectangles muted); without them they shade from a faint to the full accent. Thresholds without `-ColorProperty` compare the sizes. Color values and thresholds round-trip through JSON.
 - `New-BGInfoTable -StatusMap` maps your own status words to a status, for example `@{ Active = 'Ok'; Disconnected = 'Warning' }`, so the status column colors values the built-in list doesn't know. The map round-trips through JSON.
 - Timeline items piped as objects or hashtables may carry a `Color`, like `New-BGInfoTimelineItem -Color`.
+- JSON configurations can name a theme and follow the screen size: `Theme`, `ThemeMode`, `ThemeAccent` and `Scale` (`"Auto"` or a number), plus `Role` and `FontScale` on entries. Explicit colors and sizes still win.
+- `{{Name}}` placeholders for built-in values now work in every text field, not only in canvas tiles and repeated entries. Existing text that contains a known name in double braces is filled in; other text in braces stays as written.
+- Loading a JSON configuration reports unknown keys, misspelled value names and unusable colors as warnings with their place in the file and the closest known name.
+- Added the built-in values `AssetTag`, `SerialNumber`, `NetworkAdapter`, `NetworkType`, `MacAddress`, `DefaultGateway` and `DnsServers`.
+- Added `Examples/Configuration/PowerBGInfo.HelpDesk.json`, a help desk wallpaper that deploys as one JSON file with live values and no script.
 - Added independent bold and underline controls for labels, values, chart headers, global defaults, and JSON configurations.
 
 ### Fixed

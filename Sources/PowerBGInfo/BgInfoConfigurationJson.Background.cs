@@ -39,7 +39,7 @@ public static partial class BgInfoConfigurationJson {
         return background;
     }
 
-    private static BgInfoBackgroundFile? MapBackgroundFile(BgInfoBackground? background) {
+    private static BgInfoBackgroundFile? MapBackgroundFile(BgInfoBackground? background, bool themed) {
         if (background == null) return null;
 
         var defaults = new BgInfoBackground();
@@ -52,13 +52,13 @@ public static partial class BgInfoConfigurationJson {
             ImageOpacity = background.ImageOpacity == defaults.ImageOpacity ? null : ValidateImageOpacity(background.ImageOpacity),
             GradientStart = background.GradientStart.HasValue ? BgInfoColorParser.ToHex(background.GradientStart.Value) : null,
             GradientEnd = background.GradientEnd.HasValue ? BgInfoColorParser.ToHex(background.GradientEnd.Value) : null,
-            GradientAngle = background.GradientAngle == defaults.GradientAngle ? null : background.GradientAngle,
-            Pattern = background.Pattern == BgInfoBackgroundPattern.None ? null : background.Pattern.ToString(),
-            PatternColor = background.Pattern == BgInfoBackgroundPattern.None ? null : BgInfoColorParser.ToHex(background.PatternColor),
-            PatternSpacing = background.PatternSpacing == defaults.PatternSpacing ? null : background.PatternSpacing
+            GradientAngle = !themed && background.GradientAngle == defaults.GradientAngle ? null : background.GradientAngle,
+            Pattern = !themed && background.Pattern == BgInfoBackgroundPattern.None ? null : background.Pattern.ToString(),
+            PatternColor = !themed && background.Pattern == BgInfoBackgroundPattern.None ? null : BgInfoColorParser.ToHex(background.PatternColor),
+            PatternSpacing = !themed && background.PatternSpacing == defaults.PatternSpacing ? null : background.PatternSpacing
         };
 
-        if (background.Glows.Count > 0) {
+        if (themed || background.Glows.Count > 0) {
             model.Glows = new List<BgInfoBackgroundGlowFile>();
             foreach (var glow in background.Glows) {
                 if (glow == null) continue;

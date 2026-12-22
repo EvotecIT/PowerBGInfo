@@ -121,6 +121,9 @@ Common BGInfo fields map to `New-BGInfoValue -BuiltinValue`:
 | IP Address | `IPv4Address`, `IPv6Address` |
 | CPU | `CpuName`, `CpuCores`, `CpuLogicalCores` |
 | Memory | `RAMSize` |
+| Serial Number, Asset Tag | `SerialNumber`, `AssetTag` |
+| MAC Address, Default Gateway, DNS Server | `MacAddress`, `DefaultGateway`, `DnsServers` |
+| Network Card, Network Type | `NetworkAdapter`, `NetworkType` |
 | Free Space | `DiskSummary`, or `Get-BGInfoSystemInfo` disks in a table |
 | Custom fields (WMI, registry, environment) | Your own data function and `New-BGInfoValue -Name -Value` |
 

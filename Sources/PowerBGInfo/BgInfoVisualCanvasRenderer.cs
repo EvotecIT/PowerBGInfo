@@ -101,12 +101,12 @@ internal static partial class BgInfoVisualCanvasRenderer {
         var centerLeft = layout.CenterLeft;
         var centerWidth = layout.CenterWidth;
         if (visual.HeroContentVisible) {
-            var badgeWidth = Math.Min(centerWidth, Clamp(width * 0.065, Math.Min(64, centerWidth), Math.Min(144, centerWidth)));
-            var badgeHeight = Clamp(height * 0.085, Math.Min(42, height * 0.16), Math.Min(100, height * 0.22));
+            var badgeWidth = Math.Min(centerWidth, Clamp(width * 0.065, Math.Min(64, centerWidth), Math.Min(144 * visual.OutputScale, centerWidth)));
+            var badgeHeight = Clamp(height * 0.085, Math.Min(42, height * 0.16), Math.Min(100 * visual.OutputScale, height * 0.22));
             var badgeY = Clamp(height * 0.23, Math.Min(24, height * 0.08), Math.Max(24, height - badgeHeight - 24));
-            var titleFont = Clamp(width * 0.042, Math.Min(28, height * 0.09), Math.Min(96, height * 0.16));
-            var subtitleFont = Clamp(width * 0.014, Math.Min(12, height * 0.035), Math.Min(30, height * 0.07));
-            var subtitleGap = Clamp(height * 0.035, 8, 32);
+            var titleFont = Clamp(width * 0.042, Math.Min(28, height * 0.09), Math.Min(96 * visual.OutputScale, height * 0.16));
+            var subtitleFont = Clamp(width * 0.014, Math.Min(12, height * 0.035), Math.Min(30 * visual.OutputScale, height * 0.07));
+            var subtitleGap = Clamp(height * 0.035, 8, 32 * Math.Max(1, visual.OutputScale));
             var titleTopMin = badgeY + badgeHeight + Math.Min(12, height * 0.025);
             var titleTopMax = Math.Max(titleTopMin, height - titleFont - subtitleFont - subtitleGap - Math.Min(24, height * 0.06));
             var titleY = Clamp(height * 0.39, titleTopMin, titleTopMax);
@@ -116,14 +116,14 @@ internal static partial class BgInfoVisualCanvasRenderer {
                 .AddText(centerLeft, titleY + titleFont + subtitleGap, centerWidth, Resolve(visual.Subtitle), subtitleFont, visual.SubtitleColor ?? canvas.Theme.Resolve(visual.ThemeMode.ToChartThemeMode()).MutedForeground, TextAlignment.Center);
         }
         if (visual.Features.Count > 0) {
-            var stripHeight = Clamp(height * 0.075, Math.Min(36, height * 0.1), Math.Min(64, height * 0.14));
-            var stripWidth = Clamp(centerWidth * 0.72, Math.Min(120, centerWidth), Math.Min(760, centerWidth));
+            var stripHeight = Clamp(height * 0.075, Math.Min(36, height * 0.1), Math.Min(64 * visual.OutputScale, height * 0.14));
+            var stripWidth = Clamp(centerWidth * 0.72, Math.Min(120, centerWidth), Math.Min(760 * visual.OutputScale, centerWidth));
             stripWidth = ResolveFeatureWidth(visual, stripWidth);
             stripHeight = ResolveFeatureHeight(visual, stripHeight);
             if (visual.FeatureAnchor.HasValue) {
                 canvas.AddFeatureStrip(ToPlacement(visual.FeatureAnchor.Value, visual.FeatureOffsetX, visual.FeatureOffsetY), stripWidth, stripHeight, BuildFeatureItems(visual.Features));
             } else {
-                var stripY = Math.Max(0, height - Clamp(height * 0.18, stripHeight + 8, Math.Min(190, height * 0.28)));
+                var stripY = Math.Max(0, height - Clamp(height * 0.18, stripHeight + 8, Math.Min(190 * Math.Max(1, visual.OutputScale), height * 0.28)));
                 canvas.AddFeatureStrip(centerLeft + (centerWidth - stripWidth) / 2, stripY, stripWidth, stripHeight, BuildFeatureItems(visual.Features));
             }
         }
@@ -291,9 +291,11 @@ internal static partial class BgInfoVisualCanvasRenderer {
         var marginX = Math.Min(requestedMarginX, Math.Max(0, (width - minimumRailWidth * 2 - 96) / 2));
         var laneGap = Math.Min(48, Math.Max(0, (width - marginX * 2 - 2) / 2));
         var railBudget = Math.Max(1, (width - (marginX * 2) - laneGap * 2) / 2);
-        var templateTileWidth = Math.Min(Clamp(ApplyTileWidthPreset(visual.LayoutPreset, width * 0.18), Math.Min(180, railBudget), Math.Min(560, railBudget)), railBudget);
-        var tileHeight = Clamp(ApplyTileHeightPreset(visual.LayoutPreset, height * 0.092), Math.Min(56, height * 0.18), Math.Min(140, height * 0.26));
-        var tileGap = ResolveTileGap(visual, Clamp(ApplyTileGapPreset(visual.LayoutPreset, height * 0.018), Math.Min(8, height * 0.02), Math.Min(28, height * 0.045)));
+        // The tile text scale is applied to these defaults later, so the screen size must not count twice.
+        var designHeight = height / visual.ScreenScale;
+        var templateTileWidth = Math.Min(Clamp(ApplyTileWidthPreset(visual.LayoutPreset, width / visual.ScreenScale * 0.18), Math.Min(180, railBudget), Math.Min(560, railBudget)), railBudget);
+        var tileHeight = Clamp(ApplyTileHeightPreset(visual.LayoutPreset, designHeight * 0.092), Math.Min(56, designHeight * 0.18), Math.Min(140, designHeight * 0.26));
+        var tileGap = ResolveTileGap(visual, Clamp(ApplyTileGapPreset(visual.LayoutPreset, designHeight * 0.018), Math.Min(8, designHeight * 0.02), Math.Min(28, designHeight * 0.045)));
         var requestedRailY = visual.RailMarginY.HasValue ? Math.Max(0, visual.RailMarginY.Value) : Clamp(height * 0.16, Math.Min(32, height * 0.08), Math.Min(190, height * 0.25));
         var laneHeight = visual.Tiles.GroupBy(tile => tile.Side)
             .Select(group => MeasureTileStackHeight(visual, group, tileHeight, tileGap))
@@ -427,7 +429,8 @@ internal static partial class BgInfoVisualCanvasRenderer {
             fit: BgInfoImageFitMapper.ToVisualCanvasFit(visual.HeroBadgeImageFit));
     }
 
-    private static string Resolve(string? value) => BgInfoVariableResolver.RenderTemplate(value, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+    // Placeholders are already filled here. Filling again would change a value that itself contains braces.
+    private static string Resolve(string? value) => string.IsNullOrWhiteSpace(value) ? string.Empty : value!;
 
     private static VisualTheme BuildTheme(BgInfoVisualCanvas visual) =>
         (string.IsNullOrWhiteSpace(visual.FontFamilyName) ? VisualTheme.Graphite() : VisualTheme.Graphite().WithFontFamily(visual.FontFamilyName!)).Configure(builder => {

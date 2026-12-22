@@ -22,4 +22,6 @@ public sealed class BgInfoImage {
     public double Opacity { get; set; } = 1d;
     /// <summary>How the image is fitted inside the destination rectangle.</summary>
     public BgInfoImageFit Fit { get; set; } = BgInfoImageFit.Stretch;
+    /// <summary>Multiplies the file's own size when neither Width nor Height is set.</summary>
+    internal double NaturalScale { get; set; } = 1d;
 }

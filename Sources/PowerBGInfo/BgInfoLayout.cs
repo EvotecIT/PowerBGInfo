@@ -51,6 +51,8 @@ public sealed class BgInfoLayout {
     public int MaximumPanelHeight { get; set; }
     /// <summary>Where Left and Right stacks sit when their panels do not fill the column. Center stacks are always centered.</summary>
     public BgInfoColumnAlignment ColumnAlignment { get; set; }
+    /// <summary>Scale of a theme that follows the output size. The pixel limits of automatic columns and bands grow with it.</summary>
+    internal double OutputScale { get; set; } = 1d;
 }
 
 /// <summary>One item that asks for a place in a region.</summary>
@@ -106,7 +108,7 @@ public static class BgInfoLayoutEngine {
         var right = Indexes(BgInfoRegion.Right);
         var center = Indexes(BgInfoRegion.Center);
 
-        var autoBand = layout.BandHeight > 0 ? layout.BandHeight : Clamp(height * 0.26, 200, 340);
+        var autoBand = layout.BandHeight > 0 ? layout.BandHeight : Clamp(height * 0.26, 200 * layout.OutputScale, 340 * layout.OutputScale);
         var topHeight = BandHeight(requests, top, autoBand, safe.Height);
         var bottomHeight = BandHeight(requests, bottom, autoBand, safe.Height);
         var hasMiddleRegions = left.Length > 0 || right.Length > 0 || center.Length > 0;
@@ -144,7 +146,7 @@ public static class BgInfoLayoutEngine {
 
         var columnTop = Math.Min(safeBottom, Math.Max(safe.Y, safe.Y + (top.Length > 0 ? topHeight + bandGap : 0)));
         var columnBottom = Math.Min(safeBottom, Math.Max(safe.Y, safeBottom - (bottom.Length > 0 ? bottomHeight + bandGap : 0)));
-        var columnWidth = layout.ColumnWidth > 0 ? layout.ColumnWidth : Clamp(width * 0.24, 340, 620);
+        var columnWidth = layout.ColumnWidth > 0 ? layout.ColumnWidth : Clamp(width * 0.24, 340 * layout.OutputScale, 620 * layout.OutputScale);
         var sideColumns = (left.Length > 0 ? 1 : 0) + (right.Length > 0 ? 1 : 0);
         if (safe.Width < sideColumns + (center.Length > 0 ? 1 : 0)) return result;
         var columnGapCount = center.Length > 0 ? sideColumns : Math.Max(0, sideColumns - 1);

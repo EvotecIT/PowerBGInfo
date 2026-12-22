@@ -3,6 +3,8 @@ using DesktopManager;
 namespace PowerBGInfo;
 
 public partial class BgInfoConfiguration {
+    /// <summary>The theme and scale named in a JSON file; null when sizes and colors are fixed.</summary>
+    internal BgInfoLiveTheme? LiveTheme { get; set; }
     private DesktopWallpaperPosition _wallpaperFit = DesktopWallpaperPosition.Center;
     internal bool HasExplicitWallpaperFit { get; private set; }
     /// <summary>Marks a per-run native color/shading canvas whose pristine pixels must survive the first application.</summary>

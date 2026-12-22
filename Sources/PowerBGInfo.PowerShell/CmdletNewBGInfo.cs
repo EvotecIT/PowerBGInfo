@@ -440,16 +440,7 @@ public class CmdletNewBGInfo : PSCmdlet {
     /// <summary>Theme values for the text block, used only where the caller did not bind a parameter.</summary>
     private void ApplyTheme(BgInfoConfiguration config, BgInfoTheme theme)
     {
-        if (!IsBound(nameof(Color))) config.Color = theme.Muted;
-        if (!IsBound(nameof(ValueColor))) config.ValueColor = theme.Ink;
-        if (!IsBound(nameof(FontFamilyName))) config.FontFamilyName = theme.FontFamilyName;
-        if (!IsBound(nameof(ValueFontFamilyName))) config.ValueFontFamilyName = theme.FontFamilyName;
-        if (!IsBound(nameof(FontSize))) config.FontSize = theme.FontSize;
-        if (!IsBound(nameof(ValueFontSize))) config.ValueFontSize = theme.FontSize;
-        if (!IsBound(nameof(SpaceBetweenLines))) config.SpaceBetweenLines = theme.LineSpacing;
-        if (!IsBound(nameof(SpaceBetweenColumns))) config.SpaceBetweenColumns = theme.ColumnSpacing;
-        if (!IsBound(nameof(SpaceX))) config.SpaceX = theme.MarginX;
-        if (!IsBound(nameof(SpaceY))) config.SpaceY = theme.MarginY;
+        BgInfoThemeApplier.Apply(config, theme, IsBound);
         themeLayout = theme.CreateLayout();
         config.Layout = themeLayout;
     }

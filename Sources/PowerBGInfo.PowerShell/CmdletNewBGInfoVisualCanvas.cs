@@ -357,19 +357,7 @@ public class CmdletNewBGInfoVisualCanvas : PSCmdlet {
     private void ApplyTheme(BgInfoVisualCanvas visual) {
         var theme = BgInfoThemeScope.Current;
         if (theme == null) return;
-        if (!IsBound(nameof(ThemeMode))) visual.ThemeMode = theme.Mode;
-        if (!IsBound(nameof(FontFamilyName))) visual.FontFamilyName = theme.FontFamilyName;
-        if (!IsBound(nameof(Accent))) visual.Accent = theme.Accent;
-        if (!IsBound(nameof(SecondaryAccent))) visual.SecondaryAccent = theme.SecondaryAccent;
-        visual.StatusColors = theme.StatusColors;
-        if (!IsBound(nameof(TileGlassTop))) visual.TileGlassTop = theme.TileGlassTop;
-        if (!IsBound(nameof(TileGlassBottom))) visual.TileGlassBottom = theme.TileGlassBottom;
-        if (!IsBound(nameof(TileLabelColor))) visual.TileLabelColor = theme.Muted;
-        if (!IsBound(nameof(TileValueColor))) visual.TileValueColor = theme.Ink;
-        if (!IsBound(nameof(TileDetailColor))) visual.TileDetailColor = theme.Muted;
-        if (!IsBound(nameof(TileTextScale))) visual.TileTextScale = theme.Scale;
-        if (!IsBound(nameof(RailMarginX))) visual.RailMarginX = theme.MarginX;
-        if (!IsBound(nameof(RailMarginY))) visual.RailMarginY = theme.MarginY;
+        BgInfoThemeApplier.Apply(visual, theme, IsBound);
         if (!IsBound(nameof(NoHeroContent)) && !HasExplicitHeroContent()) visual.HeroContentVisible = false;
         if (!IsBound(nameof(NoTechBackdrop))) visual.TechBackdrop = false;
     }

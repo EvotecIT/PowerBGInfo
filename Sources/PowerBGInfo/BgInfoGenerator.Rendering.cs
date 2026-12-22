@@ -332,7 +332,7 @@ public partial class BgInfoGenerator
         var height = overlay.Height;
         if (width <= 0 && height <= 0)
         {
-            return (Math.Max(1, sourceWidth), Math.Max(1, sourceHeight));
+            return (Math.Max(1, (int)Math.Round(sourceWidth * overlay.NaturalScale)), Math.Max(1, (int)Math.Round(sourceHeight * overlay.NaturalScale)));
         }
         if (width > 0 && height <= 0)
         {

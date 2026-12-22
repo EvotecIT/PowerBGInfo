@@ -13,10 +13,32 @@ public enum BgInfoEntryType {
     Value
 }
 
+/// <summary>Color role of a text entry.</summary>
+public enum BgInfoTextRole {
+    /// <summary>No role; the entry keeps its ordinary color.</summary>
+    None,
+    /// <summary>Primary text color of the theme.</summary>
+    Ink,
+    /// <summary>Accent color of the theme.</summary>
+    Accent,
+    /// <summary>Secondary text color of the theme.</summary>
+    Muted,
+    /// <summary>Healthy status color.</summary>
+    Ok,
+    /// <summary>Warning status color.</summary>
+    Warning,
+    /// <summary>Critical status color.</summary>
+    Critical,
+    /// <summary>Informational status color.</summary>
+    Info
+}
+
 /// <summary>
 /// Defines a single BGInfo label/value entry.
 /// </summary>
 public class BgInfoEntry {
+    private double? _fontScale;
+    private BgInfoTextRole _role;
     private int? _fontWeight;
     private TextDecorationStyle? _underlineStyle;
     private TextDecorationStyle? _strikethroughStyle;
@@ -56,6 +78,20 @@ public class BgInfoEntry {
     /// Gets or sets the label font size.
     /// </summary>
     public float? FontSize { get; set; }
+    /// <summary>
+    /// Size relative to the configuration's font size, for example 2 for twice as large. It follows the scale of the
+    /// output, which a fixed <see cref="FontSize"/> does not. FontSize wins when both are set.
+    /// </summary>
+    public double? FontScale {
+        get => _fontScale;
+        set => _fontScale = value is null or (> 0 and <= 40) ? value
+            : throw new ArgumentOutOfRangeException(nameof(value), value, "Font scale must be greater than 0 and at most 40.");
+    }
+    /// <summary>Color role of a label, or of the value beside a name. JSON files resolve it from their theme; explicit colors win.</summary>
+    public BgInfoTextRole Role {
+        get => _role;
+        set => _role = BgInfoTextStyleValidation.ValidateEnum(value, nameof(value));
+    }
     /// <summary>
     /// Gets or sets the label font family.
     /// </summary>

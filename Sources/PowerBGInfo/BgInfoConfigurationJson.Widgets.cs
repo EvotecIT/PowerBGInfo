@@ -46,7 +46,7 @@ public static partial class BgInfoConfigurationJson {
             }
         }
         if (configuration.Widgets.Count > 0) {
-            model.Widgets = configuration.Widgets.Where(widget => widget != null).Select(MapWidgetFile).ToList();
+            model.Widgets = configuration.Widgets.Where(widget => widget != null).Select(widget => MapWidgetFile(widget, configuration.LiveTheme != null)).ToList();
         }
     }
 
@@ -271,7 +271,7 @@ public static partial class BgInfoConfigurationJson {
         return qr;
     }
 
-    private static BgInfoWidgetFile MapWidgetFile(BgInfoWidget widget) {
+    private static BgInfoWidgetFile MapWidgetFile(BgInfoWidget widget, bool themed) {
         string? Hex(ChartForgeX.Primitives.ChartColor? color) => color.HasValue ? BgInfoColorParser.ToHex(color.Value) : null;
         var model = new BgInfoWidgetFile {
             Kind = widget.Kind.ToString(),
@@ -290,7 +290,7 @@ public static partial class BgInfoConfigurationJson {
             ThemeMode = widget.ThemeMode.ToString(),
             BackgroundColor = Hex(widget.BackgroundColor),
             BorderColor = Hex(widget.BorderColor),
-            CornerRadius = widget.CornerRadius > 0 ? widget.CornerRadius : null,
+            CornerRadius = themed || widget.CornerRadius > 0 ? widget.CornerRadius : null,
             Padding = widget.Padding,
             TitleColor = Hex(widget.TitleColor),
             TitleFontSize = widget.TitleFontSize,
@@ -301,7 +301,7 @@ public static partial class BgInfoConfigurationJson {
             Accent = Hex(widget.Accent),
             SecondaryAccent = Hex(widget.SecondaryAccent),
             FontFamilyName = widget.FontFamilyName,
-            Scale = widget.Scale == 1 ? null : widget.Scale,
+            Scale = !themed && widget.Scale == 1 ? null : widget.Scale,
             StatusOk = Hex(widget.StatusColors?.Ok),
             StatusWarning = Hex(widget.StatusColors?.Warning),
             StatusCritical = Hex(widget.StatusColors?.Critical),

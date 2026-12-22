@@ -32,7 +32,7 @@ public sealed class CmdletInvokeBGInfo : PSCmdlet {
 
     /// <summary>Loads the configuration and runs BGInfo.</summary>
     protected override void EndProcessing() {
-        var config = BgInfoConfigurationJson.Load(PowerShellFileSystemPath.Resolve(SessionState, Path, nameof(Path)));
+        var config = BgInfoConfigurationJson.Load(PowerShellFileSystemPath.Resolve(SessionState, Path, nameof(Path)), null, WriteWarning);
 
         if (MyInvocation.BoundParameters.ContainsKey(nameof(OutputFileName))) {
             config.OutputFileName = PowerShellFileSystemPath.ResolveOutputFileName(SessionState, OutputFileName);

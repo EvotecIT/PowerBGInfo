@@ -7,7 +7,9 @@ namespace PowerBGInfo;
 
 internal static partial class BgInfoVisualCanvasRenderer {
     /// <summary>Tile height and gap for region stacks. They follow the rail defaults for the image height.</summary>
-    internal static (double TileHeight, double Gap) ResolveRegionTileMetrics(BgInfoVisualCanvas visual, int imageHeight) {
+    internal static (double TileHeight, double Gap) ResolveRegionTileMetrics(BgInfoVisualCanvas visual, int outputHeight) {
+        // The tile text scale is applied to these defaults later, so the screen size must not count twice.
+        var imageHeight = outputHeight / visual.ScreenScale;
         var tileHeight = visual.TileHeight > 0
             ? visual.TileHeight
             : Clamp(ApplyTileHeightPreset(visual.LayoutPreset, imageHeight * 0.092), Math.Min(56, imageHeight * 0.18), Math.Min(140, imageHeight * 0.26));
