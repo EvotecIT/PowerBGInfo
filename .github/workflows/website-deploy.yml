@@ -25,7 +25,7 @@ jobs:
       packages: read
       pages: write
       id-token: write
-    uses: EvotecIT/PSPublishModule/.github/workflows/powerforge-website-deploy.yml@c74dd1d9e69c9300995fc303945fa4cf6cfd558f
+    uses: EvotecIT/PSPublishModule/.github/workflows/powerforge-website-deploy.yml@181f048b79fb37fbee7316c854a40e72a7b5dafd
     with:
       website_root: Website
       pipeline_config: Website/pipeline.json
@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
 
       - name: Apply managed Cloudflare site policy
-        uses: EvotecIT/PSPublishModule/.github/actions/powerforge-cloudflare-site-policy@aec585cfb464390aa7727fa908050caf2e6ed663
+        uses: EvotecIT/PSPublishModule/.github/actions/powerforge-cloudflare-site-policy@181f048b79fb37fbee7316c854a40e72a7b5dafd
         with:
           site-config: Website/site.json
           checkout-caller: "false"
