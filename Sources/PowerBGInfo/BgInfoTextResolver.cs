@@ -8,8 +8,9 @@ namespace PowerBGInfo;
 /// </summary>
 internal sealed class BgInfoTextResolver {
     private static readonly Regex Placeholder = new(@"\{\{\s*(?<name>[A-Za-z0-9_]+)\s*\}\}", RegexOptions.Compiled);
-    // Mermaid draws a hexagon for id{{text}}, so a placeholder there cannot directly follow an identifier.
+    // Mermaid draws a hexagon for id{{text}}, so outside a label a placeholder cannot directly follow an identifier.
     private static readonly Regex MermaidPlaceholder = new(@"(?<![\w-])\{\{\s*(?<name>[A-Za-z0-9_]+)\s*\}\}", RegexOptions.Compiled);
+    private static readonly Regex MermaidLabel = new(@"""[^""\r\n]*""|\[[^\[\]""\r\n]*\]|\([^()""\r\n]*\)|\|[^|""\r\n]*\|", RegexOptions.Compiled);
     private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
     private readonly Action<string>? _warning;
@@ -28,6 +29,17 @@ internal sealed class BgInfoTextResolver {
     /// <summary>Fills known placeholders. Unknown ones are reported and stay as written, or become empty in a repeated entry.</summary>
     public string Text(string? text, string path, IReadOnlyDictionary<string, string>? item = null) =>
         Replace(Placeholder, text, path, item);
+
+    private string Mermaid(string text, string path) {
+        var result = new System.Text.StringBuilder();
+        var position = 0;
+        foreach (Match label in MermaidLabel.Matches(text)) {
+            result.Append(Replace(MermaidPlaceholder, text.Substring(position, label.Index - position), path, null));
+            result.Append(Text(label.Value, path));
+            position = label.Index + label.Length;
+        }
+        return result.Append(Replace(MermaidPlaceholder, text.Substring(position), path, null)).ToString();
+    }
 
     private string Replace(Regex pattern, string? text, string path, IReadOnlyDictionary<string, string>? item) {
         if (string.IsNullOrEmpty(text) || text!.IndexOf("{{", StringComparison.Ordinal) < 0) return text ?? string.Empty;
@@ -179,7 +191,7 @@ internal sealed class BgInfoTextResolver {
 
         public void Set(string? text, Action<string> assign, string path, bool mermaid = false) {
             if (text == null) return;
-            var filled = _resolver.Replace(mermaid ? MermaidPlaceholder : Placeholder, text, path, null);
+            var filled = mermaid ? _resolver.Mermaid(text, path) : _resolver.Text(text, path);
             if (!string.Equals(filled, text, StringComparison.Ordinal)) Swap(text, filled, assign);
         }
 

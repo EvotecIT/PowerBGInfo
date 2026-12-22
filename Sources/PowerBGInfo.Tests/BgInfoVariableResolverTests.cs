@@ -42,8 +42,8 @@ public class BgInfoVariableResolverTests {
     }
 
     [Fact]
-    public void RenderTemplateFallsBackToBuiltinSystemValues() {
-        var value = BgInfoVariableResolver.RenderTemplate("Host {{HostName}}",
+    public void RepeatedTextFallsBackToBuiltinSystemValues() {
+        var value = new BgInfoTextResolver().Text("Host {{HostName}}", string.Empty,
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
 
         Assert.StartsWith("Host ", value);

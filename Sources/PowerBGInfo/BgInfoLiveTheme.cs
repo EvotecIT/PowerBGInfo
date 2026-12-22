@@ -44,7 +44,12 @@ internal sealed class BgInfoLiveTheme {
     /// <summary>Applies the theme for an output size. Values changed in code since loading are kept.</summary>
     public void FitTo(BgInfoConfiguration config, int width, int height) {
         var scale = ScaleFor(width, height);
-        foreach (var visual in config.VisualCanvases) if (visual != null) visual.ScreenScale = scale;
+        foreach (var visual in config.VisualCanvases) {
+            if (visual == null) continue;
+            // A canvas with its own size does not grow with the wallpaper, so its tiles follow the canvas instead.
+            var ownSize = visual.Region == BgInfoRegion.None && visual.Width > 0 && visual.Height > 0;
+            visual.ScreenScale = ownSize ? Math.Max(1d, ScaleFor(visual.Width, visual.Height)) : scale;
+        }
         if (!IsAutoScale || scale == _theme.Scale) return;
         KeepChanges(config);
         Apply(config, scale);
@@ -149,12 +154,13 @@ internal sealed class BgInfoLiveTheme {
 
     private sealed class AuthoredKeys {
         private readonly HashSet<string> _keys;
-        private readonly IDictionary<string, object?> _node;
+        private readonly HashSet<string> _thresholdKeys;
         private readonly int _width, _height, _offsetX, _offsetY;
 
         public AuthoredKeys(IDictionary<string, object?> node, object? item = null) {
             _keys = new HashSet<string>(node.Where(pair => pair.Value != null).Select(pair => pair.Key), StringComparer.OrdinalIgnoreCase);
-            _node = Baseline = node;
+            _thresholdKeys = new HashSet<string>(Threshold(node)?.Keys ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+            Baseline = node;
             (_width, _height, _offsetX, _offsetY) = item switch {
                 BgInfoChart chart => (chart.Width, chart.Height, chart.OffsetX, chart.OffsetY),
                 BgInfoTopology topology => (topology.Width, topology.Height, topology.OffsetX, topology.OffsetY),
@@ -179,25 +185,29 @@ internal sealed class BgInfoLiveTheme {
         }
 
         public void KeepChanges(IDictionary<string, object?> current) {
-            foreach (var key in current.Keys.Union(Baseline.Keys).ToArray()) if (!IsUnchanged(key, current)) _keys.Add(key);
+            if (Threshold(current) is { } threshold && Threshold(Baseline) is { } applied) {
+                foreach (var key in threshold.Keys) if (!IsUnchanged(key, threshold, applied)) _thresholdKeys.Add(key);
+            }
+            foreach (var key in current.Keys.Union(Baseline.Keys).ToArray()) if (!IsUnchanged(key, current, Baseline)) _keys.Add(key);
         }
 
         public void RemoveDefaults(IDictionary<string, object?> saved, params string[] keep) {
             // A threshold is written by the author, but its colors may come from the theme.
-            if (saved.TryGetValue("Threshold", out var savedThreshold) && savedThreshold is IDictionary<string, object?> threshold &&
-                _node.TryGetValue("Threshold", out var authored) && authored is IDictionary<string, object?> authoredThreshold &&
-                Baseline.TryGetValue("Threshold", out var applied) && applied is IDictionary<string, object?> appliedThreshold) {
+            if (_thresholdKeys.Count > 0 && Threshold(saved) is { } threshold && Threshold(Baseline) is { } applied) {
                 foreach (var key in threshold.Keys.ToArray()) {
-                    if (!authoredThreshold.ContainsKey(key) && appliedThreshold.TryGetValue(key, out var value) && BgInfoJsonTree.AreEqual(threshold[key], value)) threshold.Remove(key);
+                    if (!_thresholdKeys.Contains(key) && IsUnchanged(key, threshold, applied)) threshold.Remove(key);
                 }
             }
             foreach (var key in saved.Keys.ToArray()) {
-                if (!IsSet(key) && !keep.Contains(key) && IsUnchanged(key, saved)) saved.Remove(key);
+                if (!IsSet(key) && !keep.Contains(key) && IsUnchanged(key, saved, Baseline)) saved.Remove(key);
             }
         }
 
-        private bool IsUnchanged(string key, IDictionary<string, object?> current) =>
-            current.TryGetValue(key, out var now) == Baseline.TryGetValue(key, out var before) && BgInfoJsonTree.AreEqual(now, before);
+        private static IDictionary<string, object?>? Threshold(IDictionary<string, object?> node) =>
+            node.TryGetValue("Threshold", out var value) ? value as IDictionary<string, object?> : null;
+
+        private static bool IsUnchanged(string key, IDictionary<string, object?> current, IDictionary<string, object?> baseline) =>
+            current.TryGetValue(key, out var now) == baseline.TryGetValue(key, out var before) && BgInfoJsonTree.AreEqual(now, before);
     }
 
     private sealed class ReferenceComparer : IEqualityComparer<object> {

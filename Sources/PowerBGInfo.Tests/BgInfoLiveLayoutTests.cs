@@ -112,6 +112,56 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
     }
 
     [Fact]
+    public void ACanvasWithItsOwnSizeKeepsItsTilesOnALargerWallpaper() {
+        var json = Themed("1", 1920, 1080).Replace("\"Region\": \"Right\", \"Tiles\"", "\"Width\": 1920, \"Height\": 1080, \"Transparent\": true, \"Tiles\"");
+        var config = Load(json);
+        var canvas = config.VisualCanvases[0];
+        config.LiveTheme!.FitTo(config, 1920, 1080);
+        using var small = BgInfoVisualCanvasRenderer.Render(canvas, config, 1920, 1080);
+        config.LiveTheme.FitTo(config, 3840, 2160);
+        using var large = BgInfoVisualCanvasRenderer.Render(canvas, config, 3840, 2160);
+
+        Assert.Equal(1920, large.Width);
+        Assert.Equal(small.ToRgbaImage().Pixels, large.ToRgbaImage().Pixels);
+    }
+
+    [Fact]
+    public void ThresholdValuesAddedInCodeSurviveRenderingAndSaving() {
+        var path = Path.Combine(_folder, "threshold.json");
+        var config = Load(Themed("\"Auto\"", 3840, 2160));
+        config.Charts[0].Threshold!.Critical = 90;
+        Render(config);
+        BgInfoConfigurationJson.Save(config, path);
+
+        var saved = (IDictionary<string, object?>)((IDictionary<string, object?>)((IList<object?>)BgInfoJsonTree.Parse(File.ReadAllText(path))["Charts"]!)[0]!)["Threshold"]!;
+        Assert.Equal(new[] { "Critical", "Warning" }, saved.Where(pair => pair.Value != null).Select(pair => pair.Key).OrderBy(key => key));
+    }
+
+    [Theory]
+    [InlineData("a[\"PC-{{HostName}}\"]", "a[\"PC-NAME\"]")]
+    [InlineData("a[PC-{{HostName}}] -->|on-{{HostName}}| b", "a[PC-NAME] -->|on-NAME| b")]
+    [InlineData("a{{HostName}} --> b{{\"PC-{{HostName}}\"}}", "a{{HostName}} --> b{{\"PC-NAME\"}}")]
+    public void MermaidLabelsAreFilledAndHexagonsAreNot(string definition, string expected) {
+        var config = new BgInfoConfiguration();
+        var mermaid = new BgInfoMermaidWidget { Definition = definition };
+        config.Widgets.Add(mermaid);
+        using (new BgInfoTextResolver().Fill(config)) Assert.Equal(expected.Replace("NAME", SystemInfoProvider.GetValue("HostName")), mermaid.Definition);
+        Assert.Equal(definition, mermaid.Definition);
+    }
+
+    [Fact]
+    public void FilledCanvasTextIsDrawnAsItIs() {
+        byte[] Draw(string value) {
+            var canvas = new BgInfoVisualCanvas();
+            canvas.Tiles.Add(new BgInfoVisualCanvasTile { Label = "A", Value = value });
+            using var image = BgInfoVisualCanvasRenderer.Render(canvas, new BgInfoConfiguration(), 640, 320);
+            return image.ToRgbaImage().Pixels;
+        }
+
+        Assert.NotEqual(Draw(SystemInfoProvider.GetValue("HostName")), Draw("{{HostName}}"));
+    }
+
+    [Fact]
     public void AValueAddedInCodeIsNotMistakenForAMissingOne() {
         var added = new Dictionary<string, object?> { ["Warning"] = 80 };
 

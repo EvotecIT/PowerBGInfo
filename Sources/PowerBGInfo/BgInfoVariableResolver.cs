@@ -58,14 +58,6 @@ internal static partial class BgInfoVariableResolver {
         };
     }
 
-    internal static string RenderTemplate(string? template, IReadOnlyDictionary<string, string> context) {
-        if (string.IsNullOrWhiteSpace(template)) {
-            return string.Empty;
-        }
-
-        return new BgInfoTextResolver().Text(template, string.Empty, context);
-    }
-
     /// <summary>Fills an entry that is not repeated. Its built-in value becomes the text to draw.</summary>
     private static BgInfoEntry ResolveEntry(BgInfoEntry entry, BgInfoTextResolver text, string path) {
         var resolved = CloneEntry(entry);

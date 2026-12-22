@@ -38,7 +38,7 @@ A JSON file can carry the theme and the value names instead of finished colors, 
 
 Colors and sizes you set yourself override the theme and stay as written at every scale.
 
-`{{HostName}}`, `{{IPv4Address}}`, `{{SerialNumber}}` and every other built-in value name work inside any text: headings, values, chart titles and labels, topology, tiles, lists, tables, timelines, QR codes and Mermaid diagrams. The names are the ones `New-BGInfoValue -BuiltinValue` offers. In Mermaid, put a space or quote before the braces, because `id{{text}}` draws a hexagon there. A value the computer does not provide shows `Unknown`; asset tags are often empty, and macOS hides serial numbers and hardware addresses.
+`{{HostName}}`, `{{IPv4Address}}`, `{{SerialNumber}}` and every other built-in value name work inside any text: headings, values, chart titles and labels, topology, tiles, lists, tables, timelines, QR codes and Mermaid diagrams. The names are the ones `New-BGInfoValue -BuiltinValue` offers. In Mermaid they work anywhere inside a label; elsewhere, put a space before the braces, because `id{{text}}` draws a hexagon. A value the computer does not provide shows `Unknown`; asset tags are often empty, and macOS hides serial numbers and hardware addresses.
 
 Unknown keys, misspelled value names and unusable colors give a warning with their place, such as `Entries[0].Name`, and the closest known name. The wallpaper is still drawn.
 

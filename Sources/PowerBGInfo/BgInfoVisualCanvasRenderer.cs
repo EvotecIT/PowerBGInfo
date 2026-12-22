@@ -429,7 +429,8 @@ internal static partial class BgInfoVisualCanvasRenderer {
             fit: BgInfoImageFitMapper.ToVisualCanvasFit(visual.HeroBadgeImageFit));
     }
 
-    private static string Resolve(string? value) => BgInfoVariableResolver.RenderTemplate(value, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+    // Placeholders are already filled here. Filling again would change a value that itself contains braces.
+    private static string Resolve(string? value) => string.IsNullOrWhiteSpace(value) ? string.Empty : value!;
 
     private static VisualTheme BuildTheme(BgInfoVisualCanvas visual) =>
         (string.IsNullOrWhiteSpace(visual.FontFamilyName) ? VisualTheme.Graphite() : VisualTheme.Graphite().WithFontFamily(visual.FontFamilyName!)).Configure(builder => {
