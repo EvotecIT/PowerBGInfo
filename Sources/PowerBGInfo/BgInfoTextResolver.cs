@@ -146,12 +146,15 @@ internal sealed class BgInfoTextResolver {
             case BgInfoTableWidget table:
                 var statusColumn = string.IsNullOrWhiteSpace(table.StatusColumn) ? -1
                     : table.Columns.FindIndex(name => string.Equals(name, table.StatusColumn, StringComparison.OrdinalIgnoreCase));
+                var authoredHeader = statusColumn < 0 ? null : table.Columns[statusColumn];
                 scope.SetAll(table.Columns, path + ".Columns");
                 scope.Set(table.StatusColumn, value => table.StatusColumn = value, path + ".StatusColumn");
-                if (statusColumn >= 0 && string.IsNullOrWhiteSpace(table.StatusColumn)) {
-                    // The status column is found by its header, which must not disappear with a value this computer does not provide.
-                    var header = SystemInfoProvider.Unknown;
-                    for (var number = 2; table.Columns.Contains(header, StringComparer.OrdinalIgnoreCase); number++) header = $"{SystemInfoProvider.Unknown} {number}";
+                if (statusColumn >= 0 && table.Columns[statusColumn] != authoredHeader) {
+                    // The status column is found by its header, so a filled header must be neither blank nor the same as another one.
+                    var name = string.IsNullOrWhiteSpace(table.Columns[statusColumn]) ? SystemInfoProvider.Unknown : table.Columns[statusColumn];
+                    var others = table.Columns.Where((_, index) => index != statusColumn).ToArray();
+                    var header = name;
+                    for (var number = 2; others.Contains(header, StringComparer.OrdinalIgnoreCase); number++) header = $"{name} {number}";
                     scope.Swap(table.Columns[statusColumn], header, value => table.Columns[statusColumn] = value);
                     scope.Swap(table.StatusColumn, header, value => table.StatusColumn = value);
                 }

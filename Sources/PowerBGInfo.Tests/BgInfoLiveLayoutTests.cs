@@ -185,6 +185,21 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
     }
 
     [Fact]
+    public void AFilledStatusHeaderStaysApartFromOtherColumns() {
+        var host = SystemInfoProvider.GetValue("HostName");
+        var config = new BgInfoConfiguration();
+        var table = new BgInfoTableWidget { StatusColumn = "{{HostName}}" };
+        table.Columns.AddRange(new[] { host, "{{HostName}}" });
+        config.Widgets.Add(table);
+        using (new BgInfoTextResolver().Fill(config)) {
+            Assert.Equal(new[] { host, host + " 2" }, table.Columns);
+            Assert.Equal(host + " 2", table.StatusColumn);
+        }
+        Assert.Equal(new[] { host, "{{HostName}}" }, table.Columns);
+        Assert.Equal("{{HostName}}", table.StatusColumn);
+    }
+
+    [Fact]
     public void CellsKeepTheStatusOfTheWordTheyWereWrittenWith() {
         var host = SystemInfoProvider.GetValue("HostName");
         byte[] Draw(string first, string second, Action<BgInfoTableWidget> map, Action<BgInfoTableWidget>? filled = null) {
