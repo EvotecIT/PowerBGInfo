@@ -150,8 +150,10 @@ internal sealed class BgInfoTextResolver {
                 scope.Set(table.StatusColumn, value => table.StatusColumn = value, path + ".StatusColumn");
                 if (statusColumn >= 0 && string.IsNullOrWhiteSpace(table.StatusColumn)) {
                     // The status column is found by its header, which must not disappear with a value this computer does not provide.
-                    scope.Swap(table.Columns[statusColumn], SystemInfoProvider.Unknown, value => table.Columns[statusColumn] = value);
-                    scope.Swap(table.StatusColumn, SystemInfoProvider.Unknown, value => table.StatusColumn = value);
+                    var header = SystemInfoProvider.Unknown;
+                    for (var number = 2; table.Columns.Contains(header, StringComparer.OrdinalIgnoreCase); number++) header = $"{SystemInfoProvider.Unknown} {number}";
+                    scope.Swap(table.Columns[statusColumn], header, value => table.Columns[statusColumn] = value);
+                    scope.Swap(table.StatusColumn, header, value => table.StatusColumn = value);
                 }
                 var statuses = new Dictionary<string[], BgInfoStatus>();
                 for (var i = 0; i < table.Rows.Count; i++) {
