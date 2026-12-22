@@ -163,7 +163,10 @@ internal sealed class BgInfoTextResolver {
                     if (table.Rows[i] is not { } row) continue;
                     // A cell written like a status word keeps that word's status, even if another word has the same value.
                     if (statusColumn >= 0 && statusColumn < row.Length && table.StatusMap.TryGetValue(row[statusColumn]?.Trim() ?? string.Empty, out var status)) statuses[row] = status;
-                    scope.SetAll(row, $"{path}.Rows[{i}]");
+                }
+                // Filled after every status is read, because the same row can be listed more than once.
+                for (var i = 0; i < table.Rows.Count; i++) {
+                    if (table.Rows[i] is { } row) scope.SetAll(row, $"{path}.Rows[{i}]");
                 }
                 scope.Swap(table.RowStatuses, statuses, value => table.RowStatuses = value);
                 scope.SetKeys(table.StatusMap, path + ".StatusMap");
