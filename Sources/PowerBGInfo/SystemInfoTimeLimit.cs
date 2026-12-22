@@ -11,6 +11,9 @@ internal sealed class SystemInfoTimeLimit : IDisposable {
     /// <summary>Room for the queries that may stall before WMI counts as unavailable, and for the working ones.</summary>
     internal static readonly TimeSpan PerRun = TimeSpan.FromSeconds(15);
 
+    // Waits can end slightly early. A leftover this short is no use to a query and must not start one.
+    private static readonly long UnusableTicks = TimeSpan.FromMilliseconds(50).Ticks;
+
     private static readonly AsyncLocal<SystemInfoTimeLimit?> Active = new();
     private readonly SystemInfoTimeLimit? _outer;
     private long _remainingTicks;
@@ -24,7 +27,12 @@ internal sealed class SystemInfoTimeLimit : IDisposable {
     /// <summary>The limit that applies to the calling code, if any.</summary>
     internal static SystemInfoTimeLimit? Current => Active.Value;
 
-    internal TimeSpan Remaining => TimeSpan.FromTicks(Math.Max(0, Interlocked.Read(ref _remainingTicks)));
+    internal TimeSpan Remaining {
+        get {
+            var ticks = Interlocked.Read(ref _remainingTicks);
+            return ticks > UnusableTicks ? TimeSpan.FromTicks(ticks) : TimeSpan.Zero;
+        }
+    }
 
     /// <summary>Whether a query was cut short or skipped because the time ran out.</summary>
     internal bool WasReached { get; private set; }
