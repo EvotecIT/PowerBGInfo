@@ -125,6 +125,11 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
 
         Assert.Equal(1920, large.Width);
         Assert.Equal(small.ToRgbaImage().Pixels, large.ToRgbaImage().Pixels);
+        if (config.LiveTheme.IsAutoScale) return;
+        // A fixed scale ignores the wallpaper size in both directions.
+        config.LiveTheme.FitTo(config, 1280, 720);
+        using var onSmallerScreen = BgInfoVisualCanvasRenderer.Render(canvas, config, 1280, 720);
+        Assert.Equal(small.ToRgbaImage().Pixels, onSmallerScreen.ToRgbaImage().Pixels);
     }
 
     [Fact]
@@ -159,6 +164,15 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
         config.Widgets.Add(table);
         using (new BgInfoTextResolver().Fill(config)) Assert.Equal(BgInfoStatus.Critical, table.StatusMap[SystemInfoProvider.GetValue("HostName")]);
         Assert.Equal(new[] { "{{HostName}}" }, table.StatusMap.Keys);
+    }
+
+    [Fact]
+    public void UnavailableValuesNeverLeaveABlankStatusWord() {
+        var config = new BgInfoConfiguration();
+        var table = new BgInfoTableWidget();
+        foreach (var name in SystemInfoProvider.BuiltinNames) table.StatusMap["{{" + name + "}}"] = BgInfoStatus.Info;
+        config.Widgets.Add(table);
+        using (new BgInfoTextResolver().Fill(config)) Assert.DoesNotContain(table.StatusMap.Keys, string.IsNullOrWhiteSpace);
     }
 
     [Fact]

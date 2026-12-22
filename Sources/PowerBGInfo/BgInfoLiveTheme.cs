@@ -46,7 +46,7 @@ internal sealed class BgInfoLiveTheme {
         var scale = ScaleFor(width, height);
         foreach (var visual in config.VisualCanvases) {
             if (visual == null) continue;
-            visual.ScreenScale = CanvasScale(visual, scale);
+            visual.ScreenScale = OwnScale(visual) is { } own && !IsAutoScale ? own : CanvasScale(visual, scale);
         }
         if (!IsAutoScale || scale == _theme.Scale) return;
         KeepChanges(config);
@@ -54,10 +54,10 @@ internal sealed class BgInfoLiveTheme {
     }
 
     // A canvas with its own size does not grow with the wallpaper, so its text and tiles stop growing at the canvas size.
-    private static double CanvasScale(BgInfoVisualCanvas visual, double scale) =>
-        visual.Region == BgInfoRegion.None && visual.Width > 0 && visual.Height > 0
-            ? Math.Min(scale, Math.Max(1d, ScaleFor(visual.Width, visual.Height)))
-            : scale;
+    private static double CanvasScale(BgInfoVisualCanvas visual, double scale) => Math.Min(scale, OwnScale(visual) ?? scale);
+
+    private static double? OwnScale(BgInfoVisualCanvas visual) =>
+        visual.Region == BgInfoRegion.None && visual.Width > 0 && visual.Height > 0 ? Math.Max(1d, ScaleFor(visual.Width, visual.Height)) : null;
 
     /// <summary>Returns to the loaded sizes after a run, so the next output starts from the same place.</summary>
     public void Reset(BgInfoConfiguration config) {

@@ -210,7 +210,8 @@ internal sealed class BgInfoTextResolver {
         public void SetKeys<T>(IDictionary<string, T> values, string path) {
             foreach (var pair in values.ToArray()) {
                 var key = _resolver.Text(pair.Key, path);
-                if (key == pair.Key || values.ContainsKey(key)) continue;
+                // A value this computer does not provide is blank, and tables reject a blank key.
+                if (key == pair.Key || string.IsNullOrWhiteSpace(key) || values.ContainsKey(key)) continue;
                 values.Add(key, pair.Value);
                 _restore.Push(() => values.Remove(key));
             }
