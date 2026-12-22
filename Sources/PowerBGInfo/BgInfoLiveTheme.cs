@@ -13,7 +13,10 @@ internal sealed class BgInfoLiveTheme {
     private readonly bool _hasLayout;
     private BgInfoTheme _theme;
 
+    /// <summary>Applies the theme to a configuration and attaches itself to it.</summary>
     public BgInfoLiveTheme(BgInfoTheme theme, double? scale, ChartForgeX.Primitives.ChartColor? accent, BgInfoConfiguration config, IDictionary<string, object?> authored) {
+        // Snapshots taken below must already be written the way a themed file is.
+        config.LiveTheme = this;
         Scale = scale;
         Accent = accent;
         _theme = theme;

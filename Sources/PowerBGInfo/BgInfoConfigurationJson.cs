@@ -52,7 +52,7 @@ public static partial class BgInfoConfigurationJson {
         var theme = ReadTheme(model, report, out var scale, out var accent);
         if (theme != null) InheritThemeMode(model, theme.Mode);
         var configuration = MapToConfiguration(model, resolvedPath, baseDirectoryOverride);
-        if (theme != null) configuration.LiveTheme = new BgInfoLiveTheme(theme, scale, accent, configuration, tree);
+        if (theme != null) _ = new BgInfoLiveTheme(theme, scale, accent, configuration, tree);
         else ApplyRolesWithoutTheme(configuration, report);
         return configuration;
     }
@@ -251,6 +251,8 @@ public static partial class BgInfoConfigurationJson {
 
     private static BgInfoConfigurationFile MapFromConfiguration(BgInfoConfiguration configuration) {
         var theme = configuration.LiveTheme;
+        // A theme changes these defaults, so a value equal to the ordinary default still has to be written.
+        var themed = theme != null;
         var model = new BgInfoConfigurationFile {
             Theme = theme?.Preset.ToString(),
             ThemeMode = theme?.Mode.ToString(),
@@ -379,7 +381,7 @@ public static partial class BgInfoConfigurationJson {
                     UseHistory = chart.UseHistory,
                     AppendValues = chart.AppendValues,
                     BackgroundColor = chart.BackgroundColor.HasValue ? BgInfoColorParser.ToHex(chart.BackgroundColor.Value) : null,
-                    CornerRadius = chart.CornerRadius > 0 ? chart.CornerRadius : null,
+                    CornerRadius = themed || chart.CornerRadius > 0 ? chart.CornerRadius : null,
                     BorderColor = chart.BorderColor.HasValue ? BgInfoColorParser.ToHex(chart.BorderColor.Value) : null,
                     LineColor = chart.LineColor.HasValue ? BgInfoColorParser.ToHex(chart.LineColor.Value) : null,
                     FillColor = chart.FillColor.HasValue ? BgInfoColorParser.ToHex(chart.FillColor.Value) : null,
@@ -468,8 +470,8 @@ public static partial class BgInfoConfigurationJson {
                     Scale = topology.Scale == 1 ? null : topology.Scale,
                     BackgroundColor = topology.BackgroundColor.HasValue ? BgInfoColorParser.ToHex(topology.BackgroundColor.Value) : null,
                     BorderColor = topology.BorderColor.HasValue ? BgInfoColorParser.ToHex(topology.BorderColor.Value) : null,
-                    CornerRadius = topology.CornerRadius > 0 ? topology.CornerRadius : null,
-                    Padding = topology.Padding == 20 ? null : topology.Padding,
+                    CornerRadius = themed || topology.CornerRadius > 0 ? topology.CornerRadius : null,
+                    Padding = !themed && topology.Padding == 20 ? null : topology.Padding,
                     TitleColor = topology.TitleColor.HasValue ? BgInfoColorParser.ToHex(topology.TitleColor.Value) : null,
                     TitleFontSize = topology.TitleFontSize,
                     TitleFontWeight = topology.TitleFontWeight,
@@ -518,7 +520,7 @@ public static partial class BgInfoConfigurationJson {
                     HeroBadgeBottom = visual.HeroBadgeBottom.HasValue ? BgInfoColorParser.ToHex(visual.HeroBadgeBottom.Value) : null,
                     HeroBadgeTextColor = visual.HeroBadgeTextColor.HasValue ? BgInfoColorParser.ToHex(visual.HeroBadgeTextColor.Value) : null,
                     HeroBadgeVisible = visual.HeroBadgeVisible,
-                    HeroContentVisible = visual.HeroContentVisible ? null : false,
+                    HeroContentVisible = visual.HeroContentVisible && !themed ? null : visual.HeroContentVisible,
                     HeroBadgeText = string.Equals(visual.HeroBadgeText, ">_", StringComparison.Ordinal) ? null : visual.HeroBadgeText,
                     HeroBadgeImagePath = string.IsNullOrWhiteSpace(visual.HeroBadgeImagePath) ? null : visual.HeroBadgeImagePath,
                     HeroBadgeImageFit = visual.HeroBadgeImageFit == BgInfoImageFit.Contain ? null : visual.HeroBadgeImageFit.ToString(),
@@ -540,7 +542,7 @@ public static partial class BgInfoConfigurationJson {
                     CenterTileOffsetX = visual.CenterTileOffsetX == 0 ? null : visual.CenterTileOffsetX,
                     CenterTileOffsetY = visual.CenterTileOffsetY == 0 ? null : visual.CenterTileOffsetY,
                     TileTextFitPolicy = visual.TileTextFitPolicy == BgInfoVisualCanvasTileTextFitPolicy.Auto ? null : visual.TileTextFitPolicy.ToString(),
-                    TileTextScale = visual.TileTextScale == 1 ? null : ValidateTileTextScale(visual.TileTextScale),
+                    TileTextScale = !themed && visual.TileTextScale == 1 ? null : ValidateTileTextScale(visual.TileTextScale),
                     FeatureOffsetX = visual.FeatureOffsetX == 0 ? null : visual.FeatureOffsetX,
                     FeatureOffsetY = visual.FeatureOffsetY == 0 ? null : visual.FeatureOffsetY,
                     Transparent = visual.Transparent,
@@ -572,7 +574,7 @@ public static partial class BgInfoConfigurationJson {
             }
         }
 
-        model.Background = MapBackgroundFile(configuration.Background);
+        model.Background = MapBackgroundFile(configuration.Background, themed);
         WriteExtensions(configuration, model);
         return model;
     }

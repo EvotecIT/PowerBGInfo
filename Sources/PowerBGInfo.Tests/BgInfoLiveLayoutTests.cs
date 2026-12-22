@@ -130,6 +130,34 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
     }
 
     [Fact]
+    public void SavingKeepsOrdinaryDefaultsThatOverrideTheTheme() {
+        var path = Path.Combine(_folder, "defaults.json");
+        var config = Load("""
+            {
+              "Theme": "Orchid", "Scale": 2,
+              "Background": { "Pattern": "None", "Glows": [] },
+              "Charts": [ { "Values": [ 1 ], "CornerRadius": 0 } ],
+              "Topologies": [ { "Padding": 20 } ],
+              "VisualCanvases": [ { "TileTextScale": 1, "HeroContentVisible": true } ],
+              "Widgets": [ { "Kind": "List", "Scale": 1 }, { "Kind": "List" } ]
+            }
+            """);
+        config.Widgets[1].CornerRadius = 0;
+        BgInfoConfigurationJson.Save(config, path);
+        var saved = BgInfoConfigurationJson.Load(path);
+
+        Assert.Equal(BgInfoBackgroundPattern.None, saved.Background!.Pattern);
+        Assert.Empty(saved.Background.Glows);
+        Assert.Equal(0, saved.Charts[0].CornerRadius);
+        Assert.Equal(20, saved.Topologies[0].Padding);
+        Assert.Equal(1, saved.VisualCanvases[0].TileTextScale);
+        Assert.True(saved.VisualCanvases[0].HeroContentVisible);
+        Assert.Equal(1, saved.Widgets[0].Scale);
+        Assert.Equal(0, saved.Widgets[1].CornerRadius);
+        Assert.NotEqual(1, saved.Widgets[1].Scale);
+    }
+
+    [Fact]
     public void AFileWithoutAThemeIgnoresScale() {
         var warnings = new List<string>();
         var config = Load("""{ "Scale": 2, "Entries": [ { "Name": "A", "Role": "Critical" }, { "Name": "B", "Role": "Accent" } ] }""", warnings);
