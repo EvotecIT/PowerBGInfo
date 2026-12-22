@@ -111,9 +111,11 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
             BgInfoVisualCanvasRenderer.MeasureRegionHeight(small.VisualCanvases[0], 1080), 1.97, 2.03);
     }
 
-    [Fact]
-    public void ACanvasWithItsOwnSizeKeepsItsTilesOnALargerWallpaper() {
-        var json = Themed("1", 1920, 1080).Replace("\"Region\": \"Right\", \"Tiles\"", "\"Width\": 1920, \"Height\": 1080, \"Transparent\": true, \"Tiles\"");
+    [Theory]
+    [InlineData("1")]
+    [InlineData("\"Auto\"")]
+    public void ACanvasWithItsOwnSizeKeepsItsTilesOnALargerWallpaper(string scale) {
+        var json = Themed(scale, 1920, 1080).Replace("\"Region\": \"Right\", \"Tiles\"", "\"Width\": 1920, \"Height\": 1080, \"Transparent\": true, \"Tiles\"");
         var config = Load(json);
         var canvas = config.VisualCanvases[0];
         config.LiveTheme!.FitTo(config, 1920, 1080);
@@ -147,6 +149,16 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
         config.Widgets.Add(mermaid);
         using (new BgInfoTextResolver().Fill(config)) Assert.Equal(expected.Replace("NAME", SystemInfoProvider.GetValue("HostName")), mermaid.Definition);
         Assert.Equal(definition, mermaid.Definition);
+    }
+
+    [Fact]
+    public void StatusWordsStillMatchFilledCells() {
+        var config = new BgInfoConfiguration();
+        var table = new BgInfoTableWidget();
+        table.StatusMap["{{HostName}}"] = BgInfoStatus.Critical;
+        config.Widgets.Add(table);
+        using (new BgInfoTextResolver().Fill(config)) Assert.Equal(BgInfoStatus.Critical, table.StatusMap[SystemInfoProvider.GetValue("HostName")]);
+        Assert.Equal(new[] { "{{HostName}}" }, table.StatusMap.Keys);
     }
 
     [Fact]

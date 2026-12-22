@@ -149,6 +149,7 @@ internal sealed class BgInfoTextResolver {
                 for (var i = 0; i < table.Rows.Count; i++) {
                     if (table.Rows[i] != null) scope.SetAll(table.Rows[i], $"{path}.Rows[{i}]");
                 }
+                scope.SetKeys(table.StatusMap, path + ".StatusMap");
                 break;
             case BgInfoListWidget list:
                 for (var i = 0; i < list.Items.Count; i++) {
@@ -177,7 +178,10 @@ internal sealed class BgInfoTextResolver {
                 scope.Set(mermaid.Definition, value => mermaid.Definition = value, path + ".Definition", mermaid: true);
                 break;
             case BgInfoQrCodeWidget qr:
+                var hadText = !string.IsNullOrWhiteSpace(qr.Text);
                 scope.Set(qr.Text, value => qr.Text = value, path + ".Text");
+                // An empty code cannot be drawn, and one missing value must not stop the wallpaper.
+                if (hadText && string.IsNullOrWhiteSpace(qr.Text)) scope.Swap(qr.Text, SystemInfoProvider.Unknown, value => qr.Text = value);
                 scope.Set(qr.Caption, value => qr.Caption = value, path + ".Caption");
                 break;
         }
@@ -199,6 +203,16 @@ internal sealed class BgInfoTextResolver {
             for (var i = 0; i < values.Count; i++) {
                 var index = i;
                 Set(values[i], value => values[index] = value, $"{path}[{i}]");
+            }
+        }
+
+        /// <summary>Fills keys, so they still match cells that were filled with the same value.</summary>
+        public void SetKeys<T>(IDictionary<string, T> values, string path) {
+            foreach (var pair in values.ToArray()) {
+                var key = _resolver.Text(pair.Key, path);
+                if (key == pair.Key || values.ContainsKey(key)) continue;
+                values.Add(key, pair.Value);
+                _restore.Push(() => values.Remove(key));
             }
         }
 

@@ -46,14 +46,18 @@ internal sealed class BgInfoLiveTheme {
         var scale = ScaleFor(width, height);
         foreach (var visual in config.VisualCanvases) {
             if (visual == null) continue;
-            // A canvas with its own size does not grow with the wallpaper, so its tiles follow the canvas instead.
-            var ownSize = visual.Region == BgInfoRegion.None && visual.Width > 0 && visual.Height > 0;
-            visual.ScreenScale = ownSize ? Math.Max(1d, ScaleFor(visual.Width, visual.Height)) : scale;
+            visual.ScreenScale = CanvasScale(visual, scale);
         }
         if (!IsAutoScale || scale == _theme.Scale) return;
         KeepChanges(config);
         Apply(config, scale);
     }
+
+    // A canvas with its own size does not grow with the wallpaper, so its text and tiles stop growing at the canvas size.
+    private static double CanvasScale(BgInfoVisualCanvas visual, double scale) =>
+        visual.Region == BgInfoRegion.None && visual.Width > 0 && visual.Height > 0
+            ? Math.Min(scale, Math.Max(1d, ScaleFor(visual.Width, visual.Height)))
+            : scale;
 
     /// <summary>Returns to the loaded sizes after a run, so the next output starts from the same place.</summary>
     public void Reset(BgInfoConfiguration config) {
@@ -98,8 +102,9 @@ internal sealed class BgInfoLiveTheme {
         }
         foreach (var visual in config.VisualCanvases) {
             if (visual == null || Keys(visual) is not { } keys) continue;
-            BgInfoThemeApplier.Apply(visual, _theme, keys.IsSet);
-            visual.OutputScale = scale;
+            var canvasScale = IsAutoScale ? CanvasScale(visual, scale) : scale;
+            BgInfoThemeApplier.Apply(visual, canvasScale == scale ? _theme : BgInfoTheme.Create(_theme.Preset, _theme.Mode, Accent, canvasScale), keys.IsSet);
+            visual.OutputScale = canvasScale;
             if (!keys.IsSet(nameof(visual.HeroContentVisible))) visual.HeroContentVisible = AsksForHero(keys.IsSet);
         }
         foreach (var widget in config.Widgets) {
