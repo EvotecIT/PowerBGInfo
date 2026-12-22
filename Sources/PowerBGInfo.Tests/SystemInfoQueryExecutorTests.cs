@@ -45,6 +45,29 @@ public sealed class SystemInfoQueryExecutorTests {
     }
 
     [Fact]
+    public void TheTotalLimitCutsASlowQueryAndSkipsTheRest() {
+        var executor = new SystemInfoQueryExecutor();
+        using var release = new ManualResetEventSlim();
+        var skippedRan = false;
+        try {
+            using (var limit = new SystemInfoTimeLimit(TimeSpan.FromMilliseconds(500))) {
+                Assert.Equal("facts", executor.Run("quick", () => "facts", TimeSpan.FromSeconds(30)));
+                Assert.False(limit.WasReached);
+
+                var timer = Stopwatch.StartNew();
+                Assert.Null(executor.Run("slow", () => { release.Wait(); return "late facts"; }, TimeSpan.FromSeconds(30)));
+                Assert.Null(executor.Run("next", () => { skippedRan = true; return "must not run"; }, TimeSpan.FromSeconds(30)));
+                Assert.True(timer.Elapsed < TimeSpan.FromSeconds(5), "The total limit must win over the query's own limit.");
+                Assert.True(limit.WasReached);
+                Assert.False(skippedRan);
+            }
+            Assert.Equal("facts", executor.Run("next", () => "facts", TimeSpan.FromSeconds(2)));
+        } finally {
+            release.Set();
+        }
+    }
+
+    [Fact]
     public void ProviderFailureLeavesUnknownAndReleasesCapacity() {
         var executor = new SystemInfoQueryExecutor();
         Assert.Null(executor.Run<string>("query", () => throw new InvalidOperationException("provider unavailable"), TimeSpan.FromSeconds(2)));

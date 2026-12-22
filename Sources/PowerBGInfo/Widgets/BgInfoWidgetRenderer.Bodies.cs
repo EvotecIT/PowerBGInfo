@@ -105,7 +105,8 @@ internal static partial class BgInfoWidgetRenderer {
         var column = widget.Columns.FindIndex(name => string.Equals(name, widget.StatusColumn, StringComparison.OrdinalIgnoreCase));
         if (column < 0) return;
         for (var index = 0; index < widget.Rows.Count; index++) {
-            if (!widget.StatusMap.TryGetValue(widget.Rows[index][column]?.Trim() ?? string.Empty, out var status)) continue;
+            if (widget.RowStatuses?.TryGetValue(widget.Rows[index], out var status) != true &&
+                !widget.StatusMap.TryGetValue(widget.Rows[index][column]?.Trim() ?? string.Empty, out status)) continue;
             var visual = BgInfoThreshold.ToTone(status);
             table.UpdateRow(index, row => row.Cells[column].Tone = visual);
         }

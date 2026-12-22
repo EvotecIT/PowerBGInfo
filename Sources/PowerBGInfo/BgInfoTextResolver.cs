@@ -144,11 +144,23 @@ internal sealed class BgInfoTextResolver {
                 scope.Set(metric.Symbol, value => metric.Symbol = value, path + ".Symbol");
                 break;
             case BgInfoTableWidget table:
+                var statusColumn = string.IsNullOrWhiteSpace(table.StatusColumn) ? -1
+                    : table.Columns.FindIndex(name => string.Equals(name, table.StatusColumn, StringComparison.OrdinalIgnoreCase));
                 scope.SetAll(table.Columns, path + ".Columns");
                 scope.Set(table.StatusColumn, value => table.StatusColumn = value, path + ".StatusColumn");
-                for (var i = 0; i < table.Rows.Count; i++) {
-                    if (table.Rows[i] != null) scope.SetAll(table.Rows[i], $"{path}.Rows[{i}]");
+                if (statusColumn >= 0 && string.IsNullOrWhiteSpace(table.StatusColumn)) {
+                    // The status column is found by its header, which must not disappear with a value this computer does not provide.
+                    scope.Swap(table.Columns[statusColumn], SystemInfoProvider.Unknown, value => table.Columns[statusColumn] = value);
+                    scope.Swap(table.StatusColumn, SystemInfoProvider.Unknown, value => table.StatusColumn = value);
                 }
+                var statuses = new Dictionary<string[], BgInfoStatus>();
+                for (var i = 0; i < table.Rows.Count; i++) {
+                    if (table.Rows[i] is not { } row) continue;
+                    // A cell written like a status word keeps that word's status, even if another word has the same value.
+                    if (statusColumn >= 0 && statusColumn < row.Length && table.StatusMap.TryGetValue(row[statusColumn]?.Trim() ?? string.Empty, out var status)) statuses[row] = status;
+                    scope.SetAll(row, $"{path}.Rows[{i}]");
+                }
+                scope.Swap(table.RowStatuses, statuses, value => table.RowStatuses = value);
                 scope.SetKeys(table.StatusMap, path + ".StatusMap");
                 break;
             case BgInfoListWidget list:

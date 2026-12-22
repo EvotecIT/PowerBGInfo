@@ -167,6 +167,43 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
     }
 
     [Fact]
+    public void AStatusColumnNamedByAnUnavailableValueStillRenders() {
+        foreach (var name in SystemInfoProvider.BuiltinNames) {
+            var config = new BgInfoConfiguration();
+            var table = new BgInfoTableWidget { StatusColumn = "{{" + name + "}}" };
+            table.Columns.AddRange(new[] { "Service", "{{" + name + "}}" });
+            table.Rows.Add(new[] { "DNS", "Active" });
+            table.StatusMap["Active"] = BgInfoStatus.Ok;
+            config.Widgets.Add(table);
+            using (new BgInfoTextResolver().Fill(config)) table.Validate();
+            Assert.Equal("{{" + name + "}}", table.Columns[1]);
+            Assert.Equal("{{" + name + "}}", table.StatusColumn);
+        }
+    }
+
+    [Fact]
+    public void CellsKeepTheStatusOfTheWordTheyWereWrittenWith() {
+        var host = SystemInfoProvider.GetValue("HostName");
+        byte[] Draw(string first, string second, Action<BgInfoTableWidget> map) {
+            var config = new BgInfoConfiguration();
+            var table = new BgInfoTableWidget { StatusColumn = "State", Width = 400, Height = 200 };
+            table.Columns.AddRange(new[] { "Name", "State" });
+            table.Rows.Add(new[] { "A", first });
+            table.Rows.Add(new[] { "B", second });
+            map(table);
+            config.Widgets.Add(table);
+            using (new BgInfoTextResolver().Fill(config)) {
+                using var image = BgInfoWidgetRenderer.Render(table, config, 400, 200);
+                return image.ToRgbaImage().Pixels;
+            }
+        }
+        var both = Draw("{{HostName}}", host, table => { table.StatusMap["{{HostName}}"] = BgInfoStatus.Critical; table.StatusMap[host] = BgInfoStatus.Ok; });
+
+        Assert.NotEqual(Draw(host, host, table => table.StatusMap[host] = BgInfoStatus.Ok), both);
+        Assert.NotEqual(Draw(host, host, table => table.StatusMap[host] = BgInfoStatus.Critical), both);
+    }
+
+    [Fact]
     public void UnavailableValuesNeverLeaveABlankStatusWord() {
         var config = new BgInfoConfiguration();
         var table = new BgInfoTableWidget();

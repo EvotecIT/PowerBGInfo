@@ -93,6 +93,8 @@ public sealed class BgInfoTableWidget : BgInfoWidget {
     /// Matching ignores case. Words not in the map keep the built-in meaning (OK, Warning, Failed...).
     /// </summary>
     public Dictionary<string, BgInfoStatus> StatusMap { get; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Status of rows whose cell matched a status word as it was written, before placeholders were filled.</summary>
+    internal Dictionary<string[], BgInfoStatus>? RowStatuses { get; set; }
     /// <summary>Use compact rows.</summary>
     public bool Dense { get; set; }
     /// <summary>Show the column header row.</summary>
