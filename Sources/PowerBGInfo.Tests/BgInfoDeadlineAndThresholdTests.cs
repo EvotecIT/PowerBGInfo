@@ -85,8 +85,8 @@ public sealed class BgInfoDeadlineAndThresholdTests {
     public void ExhaustedWmiBudgetDoesNotStartWorkAndLeavesCapacityAvailable() {
         var executor = new SystemInfoQueryExecutor();
         var calls = 0;
-        Assert.Null(executor.Run(() => { Interlocked.Increment(ref calls); return "late"; }, TimeSpan.Zero));
-        Assert.Equal("recovered", executor.Run(() => { Interlocked.Increment(ref calls); return "recovered"; }, TimeSpan.FromSeconds(2)));
+        Assert.Null(executor.Run("query", () => { Interlocked.Increment(ref calls); return "late"; }, TimeSpan.Zero));
+        Assert.Equal("recovered", executor.Run("query", () => { Interlocked.Increment(ref calls); return "recovered"; }, TimeSpan.FromSeconds(2)));
         Assert.Equal(1, Volatile.Read(ref calls));
     }
 }
