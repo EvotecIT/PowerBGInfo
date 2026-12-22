@@ -47,7 +47,7 @@ internal static partial class BgInfoWidgetRenderer {
             if (table != null) {
                 var rows = new BgInfoTableWidget {
                     Dense = table.Dense, ShowHeader = table.ShowHeader && offset == 0,
-                    RowStriping = table.RowStriping, StatusColumn = table.StatusColumn
+                    RowStriping = table.RowStriping, StatusColumn = table.StatusColumn, RowStatuses = table.RowStatuses
                 };
                 foreach (var entry in table.StatusMap) rows.StatusMap[entry.Key] = entry.Value;
                 rows.Columns.AddRange(table.Columns);

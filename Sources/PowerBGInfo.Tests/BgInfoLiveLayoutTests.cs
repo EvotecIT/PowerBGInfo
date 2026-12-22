@@ -167,6 +167,66 @@ public sealed class BgInfoLiveLayoutTests : IDisposable {
     }
 
     [Fact]
+    public void AStatusColumnNamedByAnUnavailableValueStillRenders() {
+        foreach (var name in SystemInfoProvider.BuiltinNames) {
+            var config = new BgInfoConfiguration();
+            var table = new BgInfoTableWidget { StatusColumn = "{{" + name + "}}" };
+            table.Columns.AddRange(new[] { "Unknown", "{{" + name + "}}" });
+            table.Rows.Add(new[] { "DNS", "Active" });
+            table.StatusMap["Active"] = BgInfoStatus.Ok;
+            config.Widgets.Add(table);
+            using (new BgInfoTextResolver().Fill(config)) {
+                table.Validate();
+                if (SystemInfoProvider.GetValue(name).Length == 0) Assert.Equal("Unknown 2", table.StatusColumn);
+            }
+            Assert.Equal("{{" + name + "}}", table.Columns[1]);
+            Assert.Equal("{{" + name + "}}", table.StatusColumn);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheStatusHeaderStaysApartFromOtherColumns(bool statusIsFilled) {
+        var host = SystemInfoProvider.GetValue("HostName");
+        var config = new BgInfoConfiguration();
+        var (other, status) = statusIsFilled ? (host, "{{HostName}}") : ("{{HostName}}", host);
+        var table = new BgInfoTableWidget { StatusColumn = status };
+        table.Columns.AddRange(new[] { other, status });
+        config.Widgets.Add(table);
+        using (new BgInfoTextResolver().Fill(config)) {
+            Assert.Equal(new[] { host, host + " 2" }, table.Columns);
+            Assert.Equal(host + " 2", table.StatusColumn);
+        }
+        Assert.Equal(new[] { other, status }, table.Columns);
+        Assert.Equal(status, table.StatusColumn);
+    }
+
+    [Fact]
+    public void CellsKeepTheStatusOfTheWordTheyWereWrittenWith() {
+        var host = SystemInfoProvider.GetValue("HostName");
+        byte[] Draw(string first, string second, Action<BgInfoTableWidget> map, Action<BgInfoTableWidget>? filled = null) {
+            var config = new BgInfoConfiguration();
+            var table = new BgInfoTableWidget { StatusColumn = "State", Width = 400, Height = 200 };
+            table.Columns.AddRange(new[] { "Name", "State" });
+            table.Rows.Add(new[] { "A", first });
+            table.Rows.Add(new[] { "B", second });
+            map(table);
+            config.Widgets.Add(table);
+            using (new BgInfoTextResolver().Fill(config)) {
+                filled?.Invoke(table);
+                using var image = BgInfoWidgetRenderer.Render(table, config, 400, 200);
+                return image.ToRgbaImage().Pixels;
+            }
+        }
+        var both = Draw("{{HostName}}", host, table => { table.StatusMap["{{HostName}}"] = BgInfoStatus.Critical; table.StatusMap[host] = BgInfoStatus.Ok; });
+
+        var expected = Draw(host, host, table => table.StatusMap[host] = BgInfoStatus.Info,
+            table => table.RowStatuses = new() { [table.Rows[0]] = BgInfoStatus.Critical, [table.Rows[1]] = BgInfoStatus.Ok });
+        Assert.Equal(expected, both);
+    }
+
+    [Fact]
     public void UnavailableValuesNeverLeaveABlankStatusWord() {
         var config = new BgInfoConfiguration();
         var table = new BgInfoTableWidget();

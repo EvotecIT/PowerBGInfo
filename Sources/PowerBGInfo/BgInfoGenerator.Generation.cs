@@ -11,10 +11,17 @@ public partial class BgInfoGenerator {
     public string Generate(BgInfoConfiguration config) {
         if (config == null) throw new ArgumentNullException(nameof(config));
         using var generation = BgInfoGenerationLease.Acquire();
+        var timeLimit = new SystemInfoTimeLimit(SystemInfoTimeLimit.PerRun);
+        string output;
         try {
-            return GenerateCore(config);
+            output = GenerateCore(config);
         } finally {
+            timeLimit.Dispose();
             config.LiveTheme?.Reset(config);
         }
+        if (timeLimit.WasReached) {
+            WriteWarning($"Reading system values took longer than {SystemInfoTimeLimit.PerRun.TotalSeconds:0} seconds, so some are missing from this wallpaper.");
+        }
+        return output;
     }
 }

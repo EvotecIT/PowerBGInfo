@@ -493,6 +493,10 @@ render once with `-NoApply` and read the warnings before deploying.
 - Keep `Invoke-BGInfoDataSource -TimeoutSeconds` small (5 to 15 seconds).
   A timed-out source is stopped in the background and the call returns at
   the limit with the fallback.
+- Built-in values and `{{Name}}` placeholders may use 15 seconds of WMI time
+  in one run, and five seconds per query. After that the wallpaper is drawn
+  without the remaining values and a warning says so. Values are read in the
+  order they are drawn, text entries first.
 - `Get-BGInfoSystemInfo` limits each of its WMI queries (updates, Defender,
   BitLocker, disks, console user) to five seconds. If even that is too slow
   for you, collect it in your own function inside `Invoke-BGInfoDataSource`.

@@ -21,8 +21,16 @@ internal sealed class SystemInfoQueryExecutor {
     /// <summary>Runs an operation within the time limit, or returns null when it fails, overruns or cannot start.</summary>
     /// <param name="key">Identifies the query, so only a repeat of a stalled query is refused.</param>
     /// <param name="operation">The blocking work.</param>
-    /// <param name="timeout">Limit for waiting and running together.</param>
+    /// <param name="timeout">Limit for waiting and running together. A shorter remaining <see cref="SystemInfoTimeLimit"/> wins.</param>
     internal T? Run<T>(string key, Func<T> operation, TimeSpan timeout) where T : class {
+        if (SystemInfoTimeLimit.Current is not { } total) return RunWithin(key, operation, timeout);
+        var timer = Stopwatch.StartNew();
+        var result = RunWithin(key, operation, total.Remaining < timeout ? total.Remaining : timeout);
+        total.Spend(timer.Elapsed, result != null);
+        return result;
+    }
+
+    private T? RunWithin<T>(string key, Func<T> operation, TimeSpan timeout) where T : class {
         if (timeout <= TimeSpan.Zero) return null;
         var timer = Stopwatch.StartNew();
         if (IsRefused(key)) return null;

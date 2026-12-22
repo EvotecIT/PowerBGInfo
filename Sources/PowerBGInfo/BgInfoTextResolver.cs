@@ -144,11 +144,31 @@ internal sealed class BgInfoTextResolver {
                 scope.Set(metric.Symbol, value => metric.Symbol = value, path + ".Symbol");
                 break;
             case BgInfoTableWidget table:
+                var statusColumn = string.IsNullOrWhiteSpace(table.StatusColumn) ? -1
+                    : table.Columns.FindIndex(name => string.Equals(name, table.StatusColumn, StringComparison.OrdinalIgnoreCase));
+                var authoredHeaders = table.Columns.ToArray();
                 scope.SetAll(table.Columns, path + ".Columns");
                 scope.Set(table.StatusColumn, value => table.StatusColumn = value, path + ".StatusColumn");
-                for (var i = 0; i < table.Rows.Count; i++) {
-                    if (table.Rows[i] != null) scope.SetAll(table.Rows[i], $"{path}.Rows[{i}]");
+                if (statusColumn >= 0 && !table.Columns.SequenceEqual(authoredHeaders)) {
+                    // The status column is found by its header, so filling headers must not leave it blank or the same as another one.
+                    var name = string.IsNullOrWhiteSpace(table.Columns[statusColumn]) ? SystemInfoProvider.Unknown : table.Columns[statusColumn];
+                    var others = table.Columns.Where((_, index) => index != statusColumn).ToArray();
+                    var header = name;
+                    for (var number = 2; others.Contains(header, StringComparer.OrdinalIgnoreCase); number++) header = $"{name} {number}";
+                    scope.Swap(table.Columns[statusColumn], header, value => table.Columns[statusColumn] = value);
+                    scope.Swap(table.StatusColumn, header, value => table.StatusColumn = value);
                 }
+                var statuses = new Dictionary<string[], BgInfoStatus>();
+                for (var i = 0; i < table.Rows.Count; i++) {
+                    if (table.Rows[i] is not { } row) continue;
+                    // A cell written like a status word keeps that word's status, even if another word has the same value.
+                    if (statusColumn >= 0 && statusColumn < row.Length && table.StatusMap.TryGetValue(row[statusColumn]?.Trim() ?? string.Empty, out var status)) statuses[row] = status;
+                }
+                // Filled after every status is read, because the same row can be listed more than once.
+                for (var i = 0; i < table.Rows.Count; i++) {
+                    if (table.Rows[i] is { } row) scope.SetAll(row, $"{path}.Rows[{i}]");
+                }
+                scope.Swap(table.RowStatuses, statuses, value => table.RowStatuses = value);
                 scope.SetKeys(table.StatusMap, path + ".StatusMap");
                 break;
             case BgInfoListWidget list:
