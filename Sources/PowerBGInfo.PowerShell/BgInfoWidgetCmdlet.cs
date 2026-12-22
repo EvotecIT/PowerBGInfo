@@ -7,7 +7,6 @@ namespace PowerBGInfo.PowerShell;
 /// <summary>Parameters shared by every widget cmdlet: panel, header, placement and theme.</summary>
 public abstract class BgInfoWidgetCmdlet : PSCmdlet {
     /// <summary>Content density used when -Scale is not set. Visual blocks draw 11-12 px body text, which is small on a wallpaper.</summary>
-    internal const double DefaultContentScale = 1.3d;
 
     /// <para>Panel header text.</para>
     [Parameter]
@@ -150,24 +149,8 @@ public abstract class BgInfoWidgetCmdlet : PSCmdlet {
         if (!string.IsNullOrWhiteSpace(FontFamilyName)) widget.FontFamilyName = FontFamilyName;
 
         var theme = BgInfoThemeScope.Current;
-        widget.Scale = IsBound(nameof(Scale)) ? Scale : Math.Max(1d, Math.Min(4d, DefaultContentScale * (theme?.Scale ?? 1d)));
-        if (theme != null) {
-            if (!IsBound(nameof(ThemeMode))) widget.ThemeMode = theme.Mode;
-            if (!IsBound(nameof(BackgroundColor))) widget.BackgroundColor = theme.Surface;
-            if (!IsBound(nameof(BorderColor))) widget.BorderColor = theme.SurfaceBorder;
-            if (!IsBound(nameof(CornerRadius))) widget.CornerRadius = theme.CornerRadius;
-            if (!IsBound(nameof(Padding))) widget.Padding = theme.Padding;
-            if (!IsBound(nameof(TitleColor))) widget.TitleColor = theme.Muted;
-            if (!IsBound(nameof(TitleFontSize))) widget.TitleFontSize = theme.TitleFontSize;
-            if (!IsBound(nameof(TitleFontWeight))) widget.TitleFontWeight = theme.TitleFontWeight;
-            if (!IsBound(nameof(TitleTextCase))) widget.TitleTextCase = theme.TitleTextCase;
-            if (!IsBound(nameof(TextColor))) widget.TextColor = theme.Ink;
-            if (!IsBound(nameof(MutedColor))) widget.MutedColor = theme.Muted;
-            if (!IsBound(nameof(Accent))) widget.Accent = theme.Accent;
-            widget.SecondaryAccent = theme.SecondaryAccent;
-            if (!IsBound(nameof(FontFamilyName))) widget.FontFamilyName = theme.FontFamilyName;
-            widget.StatusColors = theme.StatusColors;
-        }
+        widget.Scale = IsBound(nameof(Scale)) ? Scale : BgInfoThemeApplier.ContentScale(widget, theme);
+        if (theme != null) BgInfoThemeApplier.Apply(widget, theme, IsBound);
 
         return widget;
     }

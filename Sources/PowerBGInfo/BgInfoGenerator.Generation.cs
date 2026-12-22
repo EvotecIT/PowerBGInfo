@@ -11,6 +11,10 @@ public partial class BgInfoGenerator {
     public string Generate(BgInfoConfiguration config) {
         if (config == null) throw new ArgumentNullException(nameof(config));
         using var generation = BgInfoGenerationLease.Acquire();
-        return GenerateCore(config);
+        try {
+            return GenerateCore(config);
+        } finally {
+            config.LiveTheme?.Reset(config);
+        }
     }
 }

@@ -22,6 +22,26 @@ Use `New-BGInfoValue` for built-in or custom data and `New-BGInfoLabel` for sect
 
 `-Region Left`, `Right`, `Top`, `Bottom` and `Center` flow panels into named areas instead of fixed coordinates, so one script fits 1920x1080, 2560x1440, ultrawide and portrait screens. `New-BGInfoLayout` sets margins, gaps, column width, the taskbar reserve and the desktop-icon area.
 
+## Live JSON layouts
+
+A JSON file can carry the theme and the value names instead of finished colors, sizes and text. One file then fits a 1080p laptop and a 4K monitor, and shows each computer's own details. `Examples/Configuration/PowerBGInfo.HelpDesk.json` is a complete example.
+
+| Key | Meaning |
+| --- | --- |
+| `Theme` | Preset: `Graphite`, `Midnight`, `Aurora`, `Ember`, `Orchid` or `Corporate`. |
+| `ThemeMode` | `Dark` (default) or `Light`. |
+| `ThemeAccent` | Optional accent color. |
+| `Scale` | `"Auto"` follows the shorter side of the image (1 at 1080, 2 at 2160). A number from 0.5 to 4 fixes it. Without the key the scale is 1. |
+| `"Background": {}` | Paints the theme backdrop at the monitor size. |
+| `Role` on an entry | `Ink`, `Accent`, `Muted`, `Ok`, `Warning`, `Critical` or `Info` color for a label, or for the value beside a name. |
+| `FontScale` on an entry | Size relative to the normal text, for example `3` for a heading. It follows the scale; `FontSize` is fixed in pixels. |
+
+Colors and sizes you set yourself override the theme and stay as written at every scale.
+
+`{{HostName}}`, `{{IPv4Address}}`, `{{SerialNumber}}` and every other built-in value name work inside any text: headings, values, chart titles and labels, topology, tiles, lists, tables, timelines, QR codes and Mermaid diagrams. The names are the ones `New-BGInfoValue -BuiltinValue` offers. In Mermaid, put a space or quote before the braces, because `id{{text}}` draws a hexagon there. A value the computer does not provide shows `Unknown`; asset tags are often empty, and macOS hides serial numbers and hardware addresses.
+
+Unknown keys, misspelled value names and unusable colors give a warning with their place, such as `Entries[0].Name`, and the closest known name. The wallpaper is still drawn.
+
 ## Widgets
 
 `New-BGInfoMetric`, `New-BGInfoTable`, `New-BGInfoList`, `New-BGInfoCalendarHeatmap`, `New-BGInfoTimeline`, `New-BGInfoTreemap`, `New-BGInfoMermaid` and `New-BGInfoQRCode` share the panel, header, placement and theme of the other panels. `-WarningThreshold` and `-CriticalThreshold` colour values by status. `New-BGInfoTreemap -ColorProperty` sizes rectangles by one measure and colours them by another, for example VM memory and CPU; with thresholds the colours are the status colours. A region column whose panels add up to more than its height shrinks them to stay inside the safe area.

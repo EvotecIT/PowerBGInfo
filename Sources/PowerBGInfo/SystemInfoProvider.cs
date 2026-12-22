@@ -19,6 +19,28 @@ public static class SystemInfoProvider {
         return new PortableSystemInfoProvider();
     }
 
+    /// <summary>Names of every built-in value, as used in BuiltinValue and in {{Name}} placeholders.</summary>
+    public static IReadOnlyList<string> BuiltinNames { get; } = Array.AsReadOnly(new[] {
+        "UserName", "HostName", "FullUserName", "CpuName", "CpuMaxClockSpeed", "CpuCores", "CpuLogicalCores",
+        "RAMSize", "RAMSpeed", "RAMPartNumber", "BiosVersion", "BiosManufacturer", "BiosReleaseDate",
+        "OSName", "OSVersion", "OSArchitecture", "OSBuild", "OSInstallDate", "OSLastBootUpTime",
+        "UserDNSDomain", "FQDN", "IPv4Address", "IPv6Address", "Uptime", "LastPatch", "DefenderStatus",
+        "BitLockerStatus", "LoggedOnUser", "Domain", "DiskSummary", "AssetTag", "SerialNumber",
+        "NetworkAdapter", "NetworkType", "MacAddress", "DefaultGateway", "DnsServers"
+    });
+
+    private static readonly HashSet<string> KnownBuiltins = new(BuiltinNames, StringComparer.OrdinalIgnoreCase);
+
+    internal static bool IsBuiltin(string name) => KnownBuiltins.Contains(name);
+
+    /// <summary>Drops the filler text manufacturers leave in unset firmware fields.</summary>
+    internal static string FirmwareText(string? value) {
+        var text = OrUnknown(value);
+        var filler = new[] { "none", "default string", "no asset tag", "no asset information", "asset tag", "asset-1234567890", "not specified", "not available", "not applicable", "n/a",
+            "system serial number", "chassis serial number", "to be filled by o.e.m.", "to be filled by oem", "o.e.m.", "oem", "invalid", "unknown" };
+        return filler.Contains(text.ToLowerInvariant()) || text.All(character => character is '0' or '.' or '-' or ' ') ? Unknown : text;
+    }
+
     /// <summary>Resolves a built-in key, or an empty string for an unrecognized key.</summary>
     /// <param name="builtin">Built-in key such as HostName, OSName or Uptime.</param>
     /// <returns>The fact value; unavailable recognized values use Unknown where the existing contract requires it.</returns>

@@ -19755,6 +19755,13 @@ New-BGInfo -Theme $theme -Target File {
             <command:parameterValue required="false" variableLength="false">LoggedOnUser</command:parameterValue>
             <command:parameterValue required="false" variableLength="false">Domain</command:parameterValue>
             <command:parameterValue required="false" variableLength="false">DiskSummary</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false">AssetTag</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false">SerialNumber</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false">NetworkAdapter</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false">NetworkType</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false">MacAddress</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false">DefaultGateway</command:parameterValue>
+            <command:parameterValue required="false" variableLength="false">DnsServers</command:parameterValue>
           </command:parameterValueGroup>
           <dev:type>
             <maml:name>String</maml:name>
@@ -20497,6 +20504,13 @@ New-BGInfo -Theme $theme -Target File {
           <command:parameterValue required="false" variableLength="false">LoggedOnUser</command:parameterValue>
           <command:parameterValue required="false" variableLength="false">Domain</command:parameterValue>
           <command:parameterValue required="false" variableLength="false">DiskSummary</command:parameterValue>
+          <command:parameterValue required="false" variableLength="false">AssetTag</command:parameterValue>
+          <command:parameterValue required="false" variableLength="false">SerialNumber</command:parameterValue>
+          <command:parameterValue required="false" variableLength="false">NetworkAdapter</command:parameterValue>
+          <command:parameterValue required="false" variableLength="false">NetworkType</command:parameterValue>
+          <command:parameterValue required="false" variableLength="false">MacAddress</command:parameterValue>
+          <command:parameterValue required="false" variableLength="false">DefaultGateway</command:parameterValue>
+          <command:parameterValue required="false" variableLength="false">DnsServers</command:parameterValue>
         </command:parameterValueGroup>
         <dev:type>
           <maml:name>String</maml:name>

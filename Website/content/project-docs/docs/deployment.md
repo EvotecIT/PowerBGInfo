@@ -476,6 +476,13 @@ run. It does not keep PowerShell code: a `foreach` or a data function runs
 once at export, and its results are stored as fixed values. For data that
 changes, keep the reference script.
 
+A file can also be written by hand and stay live without any script:
+`Examples/Configuration/PowerBGInfo.HelpDesk.json` names a theme, follows the
+screen size and fills in the computer's own details. See
+[Live JSON layouts](../layouts-and-overlays/#live-json-layouts). A misspelled
+key or value name is reported as a warning with its place in the file, so
+render once with `-NoApply` and read the warnings before deploying.
+
 ## Keeping sign-in fast
 
 - Prefer a scheduled task. It runs as its own process after sign-in and

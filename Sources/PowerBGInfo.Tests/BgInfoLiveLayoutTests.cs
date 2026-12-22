@@ -1,0 +1,188 @@
+using ChartForgeX.Primitives;
+
+namespace PowerBGInfo.Tests;
+
+public sealed class BgInfoLiveLayoutTests : IDisposable {
+    private readonly string _folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "pbg-live-" + Guid.NewGuid().ToString("N"))).FullName;
+
+    public void Dispose() => Directory.Delete(_folder, true);
+
+    private const string EveryTextField = """
+        {
+          "Background": { "Color": "#102030", "Width": 1000, "Height": 700 },
+          "Color": "#FFFFFF",
+          "Entries": [ { "Name": "On TOKEN" }, { "Name": "Host TOKEN", "Value": "is TOKEN" } ],
+          "Charts": [ { "Title": "CPU TOKEN", "Id": "cpu", "Kind": "Bar", "Labels": [ "TOKEN" ], "Values": [ 5 ], "Region": "Bottom" } ],
+          "Topologies": [ { "Title": "Map TOKEN", "Region": "Bottom", "Nodes": [ { "Id": "a", "Label": "TOKEN", "X": 20, "Y": 60 } ] } ],
+          "VisualCanvases": [ { "Region": "Right", "Tiles": [ { "Label": "TOKEN", "Value": "TOKEN" } ] } ],
+          "Widgets": [
+            { "Kind": "List", "Title": "TOKEN", "Region": "Left", "Items": [ { "Text": "TOKEN", "Value": "TOKEN" } ] },
+            { "Kind": "Table", "Region": "Left", "Columns": [ "Name" ], "Rows": [ [ "TOKEN" ] ] }
+          ]
+        }
+        """;
+
+    [Fact]
+    public void PlaceholdersDrawTheSameAsTheirValuesAndStayInTheConfiguration() {
+        var live = Load(EveryTextField.Replace("TOKEN", "{{HostName}}"));
+        var literal = Load(EveryTextField.Replace("TOKEN", SystemInfoProvider.GetValue("HostName")));
+        var authored = PlaceholderCount(live);
+
+        Assert.Equal(Render(literal), Render(live));
+        Assert.Equal(13, authored);
+        Assert.Equal(authored, PlaceholderCount(live));
+    }
+
+    [Fact]
+    public void MistakesAreReportedOnceWithTheirPlaceAndAnyLikelyName() {
+        var warnings = new List<string>();
+        var config = Load("""
+            {
+              "$schema": "x", "_note": "kept for people", "Colour": "#fff",
+              "Theme": "Orchd", "Scale": "Auto",
+              "Background": { "Color": "#102030", "Width": 200, "Height": 100 },
+              "Entries": [ { "Name": "{{HostNam}} {{HostNam}}", "BuiltinValue": "OSNme", "ValueColor": "rde" } ],
+              "Widgets": [ { "Kind": "Mermaid", "Definition": "flowchart LR\n a{{Text}} --> b" } ]
+            }
+            """, warnings);
+        Render(config, warnings);
+
+        Assert.Collection(warnings,
+            text => Assert.Contains("Colour is not a known setting and is ignored. Did you mean 'Color'?", text),
+            text => Assert.StartsWith("Entries[0].ValueColor: 'rde'", text),
+            text => Assert.StartsWith("Theme: 'Orchd'", text),
+            text => Assert.StartsWith("Entries[0].Name: '{{HostNam}}' is not a known value. Did you mean 'HostName'?", text),
+            text => Assert.StartsWith("Entries[0].BuiltinValue: 'OSNme' is not a built-in value. Did you mean 'OSName'?", text));
+    }
+
+    private static int PlaceholderCount(BgInfoConfiguration config) =>
+        BgInfoJsonTree.Write(BgInfoConfigurationJson.ToTree(config)).Split(new[] { "{{HostName}}" }, StringSplitOptions.None).Length - 1;
+
+    private static string Themed(string scale, int width, int height, string root = "") => $$"""
+        {
+          "Theme": "Orchid", "ThemeMode": "Light", "Scale": {{scale}}, {{root}}
+          "Background": { "Width": {{width}}, "Height": {{height}} },
+          "Entries": [ { "Name": "Need help?", "FontScale": 3, "Role": "Accent" }, { "Name": "Portal", "Value": "help.contoso.com" } ],
+          "Charts": [ { "Title": "CPU", "Values": [ 1, 5, 3 ], "Region": "Bottom", "Threshold": { "Warning": 4 } } ],
+          "VisualCanvases": [ { "Region": "Right", "Tiles": [ { "Label": "HOST", "Value": "PC-01" } ] } ],
+          "Widgets": [ { "Kind": "List", "Title": "Now", "Region": "Left", "Items": [ { "Text": "One", "Value": "1" } ] } ]
+        }
+        """;
+
+    [Theory]
+    [InlineData(1920, 1080, "1")]
+    [InlineData(2880, 1620, "1.5")]
+    [InlineData(1080, 1920, "1")]
+    [InlineData(3440, 1440, "1.33")]
+    public void AutoScaleUsesTheShortSideOfTheOutput(int width, int height, string scale) {
+        var auto = Load(Themed("\"Auto\"", width, height));
+        var expected = Render(Load(Themed(scale, width, height)));
+
+        Assert.Equal(expected, Render(auto));
+        // The same loaded configuration renders again from the same starting point.
+        Assert.Equal(expected, Render(auto));
+    }
+
+    [Fact]
+    public void OneFileKeepsItsProportionsAtFourK() {
+        var small = Load(Themed("\"Auto\"", 1920, 1080));
+        var large = Load(Themed("\"Auto\"", 3840, 2160));
+        large.LiveTheme!.FitTo(large, 3840, 2160);
+
+        var smallSlots = Slots(small, 1920, 1080);
+        var largeSlots = Slots(large, 3840, 2160);
+        Assert.Equal(2, large.FontSize / small.FontSize, 3);
+        Assert.All(smallSlots.Zip(largeSlots, (before, after) => (before, after)), pair => {
+            Assert.InRange(pair.after.Width / pair.before.Width, 1.99, 2.01);
+            Assert.InRange(pair.after.X / pair.before.X, 1.99, 2.01);
+        });
+        Assert.InRange((double)BgInfoVisualCanvasRenderer.MeasureRegionHeight(large.VisualCanvases[0], 2160) /
+            BgInfoVisualCanvasRenderer.MeasureRegionHeight(small.VisualCanvases[0], 1080), 1.97, 2.03);
+    }
+
+    [Fact]
+    public void ExplicitSettingsAndLaterChangesOverrideTheThemeAndScale() {
+        var config = Load(Themed("\"Auto\"", 3840, 2160, "\"FontSize\": 12, \"ValueColor\": \"#123456\","));
+        config.Charts[0].Padding = 3;
+        config.LiveTheme!.FitTo(config, 3840, 2160);
+
+        Assert.Equal(12, config.FontSize);
+        Assert.Equal(ChartColor.FromHex("#123456"), config.ValueColor);
+        Assert.Equal(3, config.Charts[0].Padding);
+        Assert.Equal(BgInfoTheme.Create(BgInfoThemePreset.Orchid, BgInfoThemeMode.Light, null, 2).CornerRadius, config.Charts[0].CornerRadius);
+    }
+
+    [Fact]
+    public void SavingAThemedFileKeepsItLive() {
+        var path = Path.Combine(_folder, "saved.json");
+        var config = Load(Themed("\"Auto\"", 1280, 720));
+        config.Charts[0].Padding = 3;
+        BgInfoConfigurationJson.Save(config, path);
+        var saved = File.ReadAllText(path);
+
+        Assert.Contains("\"Auto\"", saved);
+        Assert.Contains("\"Padding\": 3", saved);
+        Assert.DoesNotContain("BackgroundColor", saved);
+        Assert.DoesNotContain("\"FontSize\"", saved);
+        Assert.DoesNotContain("\"Layout\"", saved);
+        Assert.DoesNotContain("WarningColor", saved);
+        Assert.Equal(Render(config), Render(BgInfoConfigurationJson.Load(path)));
+    }
+
+    [Fact]
+    public void AFileWithoutAThemeIgnoresScale() {
+        var warnings = new List<string>();
+        var config = Load("""{ "Scale": 2, "Entries": [ { "Name": "A", "Role": "Critical" }, { "Name": "B", "Role": "Accent" } ] }""", warnings);
+
+        Assert.Equal(new BgInfoConfiguration().FontSize, config.FontSize);
+        Assert.NotNull(config.Entries[0].Color);
+        Assert.Null(config.Entries[1].Color);
+        Assert.Equal(new[] { "Scale only", "Entries[1].Role" }, warnings.Select(text => text.StartsWith("Scale only") ? "Scale only" : text.Split(':')[0]));
+    }
+
+    [Fact]
+    public void EveryListedBuiltinHasAWindowsValue() {
+#pragma warning disable CA1416 // Only the names are read.
+        Assert.Equal(SystemInfoProvider.BuiltinNames.OrderBy(name => name), WindowsSystemInfoProvider.HandlerNames.OrderBy(name => name));
+#pragma warning restore CA1416
+    }
+
+    [Theory]
+    [InlineData(" PC-00417 ", "PC-00417")]
+    [InlineData("Default string", "Unknown")]
+    [InlineData("To Be Filled By O.E.M.", "Unknown")]
+    [InlineData("0000000", "Unknown")]
+    [InlineData(null, "Unknown")]
+    public void ManufacturerFillerIsNotShownAsAnAssetTag(string? firmware, string expected) =>
+        Assert.Equal(expected, SystemInfoProvider.FirmwareText(firmware));
+
+    [Theory]
+    [InlineData(new byte[] { 0x30, 0xC5, 0x99, 0x00, 0x0A, 0x7C }, "30-C5-99-00-0A-7C")]
+    [InlineData(new byte[] { 2, 0, 0, 0, 0, 0 }, "")]
+    [InlineData(new byte[0], "")]
+    public void HiddenOrMissingHardwareAddressesStayEmpty(byte[] address, string expected) =>
+        Assert.Equal(expected, PrimaryNetworkAdapter.FormatMac(address));
+
+    private static ChartRect[] Slots(BgInfoConfiguration config, int width, int height) =>
+        BgInfoLayoutEngine.Resolve(width, height, config.Layout!, null, new[] {
+            new BgInfoLayoutRequest(BgInfoRegion.Left, 0, 0), new BgInfoLayoutRequest(BgInfoRegion.Right, 0, 0), new BgInfoLayoutRequest(BgInfoRegion.Bottom, 0, 0)
+        }).ToArray();
+
+    private BgInfoConfiguration Load(string json, List<string>? warnings = null) {
+        var path = Path.Combine(_folder, Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(path, json);
+        var config = BgInfoConfigurationJson.Load(path, null, warnings == null ? null : warnings.Add);
+        config.Target = BgInfoTarget.File;
+        config.ConfigurationDirectory = _folder;
+        return config;
+    }
+
+    private byte[] Render(BgInfoConfiguration config, List<string>? warnings = null) {
+        config.Target = BgInfoTarget.File;
+        // Charts append to a history beside the output, so each render gets its own folder.
+        config.ConfigurationDirectory = Path.Combine(_folder, Guid.NewGuid().ToString("N"));
+        var generator = new BgInfoGenerator(new ImageService(), new FakeWallpaperService());
+        if (warnings != null) generator.Warning = warnings.Add;
+        return File.ReadAllBytes(generator.Generate(config));
+    }
+}

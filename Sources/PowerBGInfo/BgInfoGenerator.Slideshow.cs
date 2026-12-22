@@ -56,9 +56,17 @@ public partial class BgInfoGenerator
         }
 
         var generatedPaths = new List<string>(sourcePaths.Length);
-        var slideshowCharts = BuildSlideshowCharts(config);
+        var chartValues = ResolveAllChartValues(config, DateTimeOffset.UtcNow);
         for (int i = 0; i < sourcePaths.Length; i++)
         {
+            if (config.LiveTheme is { IsAutoScale: true } theme)
+            {
+                using var source = _imageService.Load(sourcePaths[i]);
+                var fillsScreen = config.UseScreenCoordinates && config.WallpaperFit is DesktopWallpaperPosition.Fill or DesktopWallpaperPosition.Stretch;
+                var (width, height) = fillsScreen ? GetMonitorSize(getMonitors(), config.MonitorIndex) : (source.Width, source.Height);
+                theme.FitTo(config, width, height);
+            }
+            var slideshowCharts = config.Charts.Select((chart, index) => CloneChartForSlideshow(chart, chartValues[index])).ToArray();
             var itemConfig = CloneForSlideshowItem(config, sourcePaths[i], BuildSlideshowOutputPath(config, sourcePaths[i], i), slideshowCharts);
             generatedPaths.Add(GenerateImage(itemConfig, _ => null, getMonitors, applyTargets: false));
         }
@@ -145,25 +153,6 @@ public partial class BgInfoGenerator
     private static bool IsSupportedSlideshowImage(string path)
     {
         return SlideshowImageExtensions.Contains(Path.GetExtension(path));
-    }
-
-    private IReadOnlyList<BgInfoChart> BuildSlideshowCharts(BgInfoConfiguration source)
-    {
-        if (source.Charts.Count == 0)
-        {
-            return Array.Empty<BgInfoChart>();
-        }
-
-        var now = DateTimeOffset.UtcNow;
-        var charts = new List<BgInfoChart>(source.Charts.Count);
-        for (int i = 0; i < source.Charts.Count; i++)
-        {
-            var sourceChart = source.Charts[i];
-            var values = ResolveChartValues(source, sourceChart, now, i, Warning);
-            charts.Add(CloneChartForSlideshow(sourceChart, values));
-        }
-
-        return charts;
     }
 
     private static BgInfoChart CloneChartForSlideshow(BgInfoChart source, IReadOnlyList<double> values)

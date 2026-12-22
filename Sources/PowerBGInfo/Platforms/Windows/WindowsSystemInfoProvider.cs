@@ -22,6 +22,12 @@ internal sealed partial class WindowsSystemInfoProvider : IBgInfoSystemInfoProvi
     private static readonly FactCache<string> FqdnCache = new(LoadFqdn, value => !string.IsNullOrWhiteSpace(value));
     private static readonly FactCache<string> MachineDomainCache = new(LoadMachineDomain, value => value != Unknown);
 
+    private static readonly FactCache<PrimaryNetworkAdapter> AdapterCache = new(PrimaryNetworkAdapter.Read, value => value.WasRead);
+    private static readonly FactCache<string> AssetTagCache = new(() => ReadFirmware("SELECT SMBIOSAssetTag FROM Win32_SystemEnclosure", "SMBIOSAssetTag"), value => value != Unknown);
+    private static readonly FactCache<string> SerialNumberCache = new(() => ReadFirmware("SELECT SerialNumber FROM Win32_BIOS", "SerialNumber"), value => value != Unknown);
+
+    internal static IEnumerable<string> HandlerNames => Handlers.Keys;
+
     private static readonly Dictionary<string, Func<string>> Handlers = new(StringComparer.OrdinalIgnoreCase)
     {
         ["UserName"] = () => Environment.UserName,
@@ -53,8 +59,33 @@ internal sealed partial class WindowsSystemInfoProvider : IBgInfoSystemInfoProvi
         ["BitLockerStatus"] = GetBitLockerStatus,
         ["LoggedOnUser"] = GetLoggedOnUser,
         ["Domain"] = () => MachineDomainCache.Value,
-        ["DiskSummary"] = () => SystemInfoProvider.FormatDiskSummary(GetDisks())
+        ["DiskSummary"] = () => SystemInfoProvider.FormatDiskSummary(GetDisks()),
+        ["AssetTag"] = () => AssetTagCache.Value,
+        ["SerialNumber"] = () => SerialNumberCache.Value,
+        ["NetworkAdapter"] = () => AdapterCache.Value.Name,
+        ["NetworkType"] = () => AdapterCache.Value.Type,
+        ["MacAddress"] = () => AdapterCache.Value.MacAddress,
+        ["DefaultGateway"] = () => AdapterCache.Value.Gateway,
+        ["DnsServers"] = () => AdapterCache.Value.DnsServers
     };
+
+    private static string ReadFirmware(string query, string property)
+    {
+        try
+        {
+            foreach (var obj in Query(@"root\cimv2", query))
+            {
+                var text = SystemInfoProvider.FirmwareText(obj[property]?.ToString());
+                if (text != Unknown) return text;
+            }
+        }
+        catch
+        {
+            return Unknown;
+        }
+
+        return Unknown;
+    }
 
     /// <summary>
     /// Resolves a built-in token to its system value.

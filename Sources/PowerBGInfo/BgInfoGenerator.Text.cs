@@ -87,7 +87,7 @@ public partial class BgInfoGenerator
         if (entry.Type != BgInfoEntryType.Label)
         {
             entry.ValueColor ??= entry.Color ?? config.ValueColor;
-            entry.ValueFontSize ??= entry.FontSize ?? config.ValueFontSize;
+            entry.ValueFontSize ??= entry.FontSize ?? (float)(config.ValueFontSize * (entry.FontScale ?? 1d));
             entry.ValueFontFamilyName ??= entry.FontFamilyName ?? config.ValueFontFamilyName;
             entry.ValueFontWeight ??= ResolveWeight(entry.ValueBold) ?? entry.FontWeight ?? ResolveWeight(entry.Bold) ?? config.ValueFontWeight;
             entry.ValueBold ??= entry.ValueFontWeight >= 600;
@@ -100,7 +100,7 @@ public partial class BgInfoGenerator
         }
 
         entry.Color ??= config.Color;
-        entry.FontSize ??= config.FontSize;
+        entry.FontSize ??= (float)(config.FontSize * (entry.FontScale ?? 1d));
         entry.FontFamilyName ??= config.FontFamilyName;
         entry.FontWeight ??= ResolveWeight(entry.Bold) ?? config.FontWeight;
         entry.Bold ??= entry.FontWeight >= 600;

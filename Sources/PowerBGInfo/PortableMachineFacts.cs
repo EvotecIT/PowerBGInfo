@@ -22,6 +22,10 @@ internal static partial class PortableMachineFacts {
         ? ReadTextFile("/proc/sys/kernel/osrelease")?.Trim()
         : IsMac ? ReadMacText("kern.osversion") : Environment.OSVersion.Version.Build.ToString(CultureInfo.InvariantCulture));
 
+    /// <summary>Reads a firmware field the kernel publishes. Serial numbers usually need root; macOS has no such file.</summary>
+    internal static string ReadFirmware(string field) =>
+        IsLinux ? SystemInfoProvider.FirmwareText(ReadTextFile("/sys/class/dmi/id/" + field)) : SystemInfoProvider.Unknown;
+
     internal static string ReadCpuName() => SystemInfoProvider.OrUnknown(IsLinux
         ? ReadLinuxCpuValue("model name") ?? ReadLinuxCpuValue("Hardware")
         : IsMac ? ReadMacText("machdep.cpu.brand_string") ?? ReadMacText("hw.model") : Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER"));

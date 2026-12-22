@@ -230,6 +230,8 @@ public sealed class BgInfoVisualCanvas {
     public BgInfoVisualCanvasTileTextFitPolicy TileTextFitPolicy { get; set; }
     /// <summary>Default scale for tile typography and supporting tile layout.</summary>
     public double TileTextScale { get; set; } = 1d;
+    /// <summary>Scale of a theme that follows the output size. Default sizes are chosen for the unscaled screen, then grow with it.</summary>
+    internal double OutputScale { get; set; } = 1d;
     /// <summary>Horizontal feature-strip offset. For right anchors, positive values inset from the right edge.</summary>
     public int FeatureOffsetX { get; set; }
     /// <summary>Vertical feature-strip offset. For bottom anchors, positive values inset from the bottom edge.</summary>

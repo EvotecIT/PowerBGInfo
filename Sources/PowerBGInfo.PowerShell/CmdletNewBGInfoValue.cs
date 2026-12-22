@@ -53,7 +53,14 @@ public class CmdletNewBGInfoValue : PSCmdlet {
         "BitLockerStatus",
         "LoggedOnUser",
         "Domain",
-        "DiskSummary"
+        "DiskSummary",
+        "AssetTag",
+        "SerialNumber",
+        "NetworkAdapter",
+        "NetworkType",
+        "MacAddress",
+        "DefaultGateway",
+        "DnsServers"
     )]
     public string BuiltinValue { get; set; } = string.Empty;
 

@@ -60,6 +60,13 @@ internal sealed class PortableSystemInfoProvider : IBgInfoSystemInfoProvider {
             case "UPTIME": return SystemInfoProvider.FormatUptime(PortableMachineFacts.ReadUptime());
             case "LASTPATCH": case "DEFENDERSTATUS": case "BITLOCKERSTATUS": return SystemInfoProvider.Unknown;
             case "LOGGEDONUSER": return SessionUser.Resolve(() => null);
+            case "ASSETTAG": return PortableMachineFacts.ReadFirmware("chassis_asset_tag");
+            case "SERIALNUMBER": return PortableMachineFacts.ReadFirmware("product_serial");
+            case "NETWORKADAPTER": return PrimaryNetworkAdapter.Read().Name;
+            case "NETWORKTYPE": return PrimaryNetworkAdapter.Read().Type;
+            case "MACADDRESS": return PrimaryNetworkAdapter.Read().MacAddress;
+            case "DEFAULTGATEWAY": return PrimaryNetworkAdapter.Read().Gateway;
+            case "DNSSERVERS": return PrimaryNetworkAdapter.Read().DnsServers;
             case "DISKSUMMARY": return SystemInfoProvider.FormatDiskSummary(ReadDisks());
             default: return string.Empty;
         }

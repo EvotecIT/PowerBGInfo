@@ -75,8 +75,6 @@ public sealed class CmdletNewBGInfoMetric : BgInfoWidgetCmdlet {
     /// <summary>Emits the metric widget.</summary>
     protected override void EndProcessing() {
         var widget = Configure(new BgInfoMetricWidget());
-        // Metric values are already large; only the theme scale applies by default.
-        if (!IsBound(nameof(Scale))) widget.Scale = Math.Max(1d, Math.Min(4d, BgInfoThemeScope.Current?.Scale ?? 1d));
         var raw = BgInfoValueReader.Unwrap(Value);
         var number = BgInfoValueReader.Number(raw);
         widget.Label = Label;
