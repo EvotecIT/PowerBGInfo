@@ -8,9 +8,9 @@ public sealed class SystemInfoQueryExecutorTests {
         var executor = new SystemInfoQueryExecutor();
         using var release = new ManualResetEventSlim();
         using var exited = new CountdownEvent(SystemInfoQueryExecutor.MaxStalledQueries);
-        var started = 0;
+        using var entered = new CountdownEvent(SystemInfoQueryExecutor.MaxStalledQueries);
         string Stall() {
-            Interlocked.Increment(ref started);
+            entered.Signal();
             try { release.Wait(); } finally { exited.Signal(); }
             return "late facts";
         }
@@ -24,7 +24,7 @@ public sealed class SystemInfoQueryExecutorTests {
                 Assert.Null(executor.Run("stalled " + index, Stall, TimeSpan.FromMilliseconds(100)));
             }
             Assert.Null(await Task.Run(() => executor.Run("other", () => "over the limit", TimeSpan.FromSeconds(30))).WaitAsync(TimeSpan.FromSeconds(2)));
-            Assert.Equal(SystemInfoQueryExecutor.MaxStalledQueries, Volatile.Read(ref started));
+            Assert.True(entered.Wait(TimeSpan.FromSeconds(2)), "Each stalled query must reach its worker.");
             Assert.True(timer.Elapsed < TimeSpan.FromSeconds(5), "A stalled provider must not hold its caller.");
         } finally {
             release.Set();
