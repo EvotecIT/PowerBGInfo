@@ -19,8 +19,8 @@ public sealed class BgInfoAllMonitorsTests : IDisposable {
 
         var outputs = Generator().GenerateForAllMonitors(config);
 
-        Assert.Equal(new[] { "wall-monitor-0.png", "wall-monitor-2.png" }, outputs.Select(Path.GetFileName));
-        Assert.Equal(new[] { (320, 180), (200, 300) }, outputs.Select(Size));
+        Assert.Equal(new[] { "wall-monitor-2.png", "wall-monitor-0.png" }, outputs.Select(Path.GetFileName));
+        Assert.Equal(new[] { (200, 300), (320, 180) }, outputs.Select(Size));
         Assert.Single(ChartHistoryStore.Load(Path.Combine(_folder.FullName, "Charts", "load.txt")));
         Assert.Equal(("wall.png", 7), (config.OutputFileName, config.MonitorIndex));
     }
@@ -38,7 +38,7 @@ public sealed class BgInfoAllMonitorsTests : IDisposable {
     }
 
     [Fact]
-    public void ARunningSlideshowIsRenderedOnceForTheWholeDesktop() {
+    public void ARunningSlideshowIsRenderedOnceAndStillReachesTheLockScreen() {
         var picture = Path.Combine(_folder.FullName, "picture.png");
         using (var image = new BgInfoRasterImage()) {
             image.Create(picture, 32, 18, ChartColors.DarkBlue);
@@ -46,9 +46,9 @@ public sealed class BgInfoAllMonitorsTests : IDisposable {
         }
         _wallpaper.Slideshow = new DesktopWallpaperSlideshow { State = DesktopSlideshowState.Enabled | DesktopSlideshowState.Slideshow, ImagePaths = new[] { picture } };
 
-        Assert.Single(Generator().GenerateForAllMonitors(Configuration(BgInfoTarget.Wallpaper)));
+        Assert.Single(Generator().GenerateForAllMonitors(Configuration(BgInfoTarget.Both)));
 
-        Assert.Equal((1, 0), (_wallpaper.SlideshowCalls, _wallpaper.Calls));
+        Assert.Equal((1, 0, 1), (_wallpaper.SlideshowCalls, _wallpaper.Calls, _wallpaper.LogonCalls));
     }
 
     private BgInfoConfiguration Configuration(BgInfoTarget target) => new() {

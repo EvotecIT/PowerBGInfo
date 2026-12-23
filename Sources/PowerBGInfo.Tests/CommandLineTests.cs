@@ -75,4 +75,15 @@ public sealed class CommandLineTests : IDisposable {
         Assert.Equal(0, Program.Main([layout, "--no-apply", "--log", _folder.FullName]));
         Assert.True(File.Exists(Path.Combine(_folder.FullName, "out.png")));
     }
+
+    [Fact]
+    public void ARelativeDirectoryStartsAtTheScriptAndNotAtTheCallersFolder() {
+        var script = Path.Combine(_folder.FullName, "layout.ps1");
+        File.WriteAllText(script, "'layout.json'");
+        File.WriteAllText(Path.Combine(_folder.FullName, "layout.json"), """{ "OutputFileName": "out.png", "Background": { "Width": 16, "Height": 12 } }""");
+
+        Assert.Equal(0, Program.Main(["--script", script, "--directory", "Rendered", "--no-apply"]));
+
+        Assert.True(File.Exists(Path.Combine(_folder.FullName, "Rendered", "out.png")));
+    }
 }

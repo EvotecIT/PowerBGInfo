@@ -17,12 +17,14 @@ public sealed class BgInfoConfigurationValidatorTests : IDisposable {
                 new { Name = "Computer", Value = "{{HostName}}" },
                 new { Name = "Not a match", Value = $"x{host}x" }
             },
+            VisualCanvases = new[] { new { HeroBadgeImagePath = "badge.png" } },
             Widgets = new[] { new { Kind = "Metric", Label = "Up", Value = "{{Uptme}}" } }
         });
 
         Assert.Collection(problems.OrderBy(problem => problem, StringComparer.Ordinal),
             problem => Assert.Matches(@"^Entries\[0\]\.Value: .*\{\{(HostName|FQDN)\}\}", problem),
             problem => Assert.Matches(@"^FilePath: .*missing\.jpg' was not found", problem),
+            problem => Assert.Matches(@"^VisualCanvases\[0\]\.HeroBadgeImagePath: .*badge\.png' was not found", problem),
             problem => Assert.Matches(@"^Widgets\[0\]\.Value: .*Did you mean 'Uptime'", problem));
     }
 

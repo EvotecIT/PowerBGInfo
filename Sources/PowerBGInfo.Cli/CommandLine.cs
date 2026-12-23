@@ -15,6 +15,8 @@ internal static class CommandLine {
         };
         app.Details.Add("A line that starts with an option or a .json file runs render.");
         app.IgnoreCase = true;
+        // Drawing cannot stop halfway, so Ctrl+C ends the process.
+        app.HandleCancelKey = false;
         app.ShellCompletion = true;
         app.UseAssemblyVersion();
         app.ExceptionHandler = (problem, _) => Fail(problem);

@@ -24,7 +24,7 @@
 - Loading a JSON configuration reports unknown keys, misspelled value names and unusable colors as warnings with their place in the file and the closest known name.
 - Added the built-in values `AssetTag`, `SerialNumber`, `NetworkAdapter`, `NetworkType`, `MacAddress`, `DefaultGateway` and `DnsServers`.
 - Added `Examples/Configuration/PowerBGInfo.HelpDesk.json`, a help desk wallpaper that deploys as one JSON file with live values and no script.
-- Added `powerbginfo`, a standalone command-line program for Windows, Linux and macOS that needs neither PowerShell nor an installed .NET. `render` draws a JSON layout, `validate` checks one before you deploy it, `tokens` lists the built-in values with what they show on this computer, and `doctor` lists the desktop's abilities and monitors. `--all-monitors` renders each monitor at its own size, and `--log` keeps a record of scheduled runs.
+- Added `powerbginfo`, a standalone command-line program for Windows, Linux and macOS that needs neither PowerShell nor an installed .NET. `render` draws a JSON layout, `validate` checks one before you deploy it, `tokens` lists the built-in values with what they show on this computer, and `doctor` lists the desktop's abilities and monitors. `--all-monitors` renders an image for each monitor, and `--log` keeps a record of scheduled runs.
 - Added independent bold and underline controls for labels, values, chart headers, global defaults, and JSON configurations.
 
 ### Changed

@@ -3,6 +3,7 @@
 Builds the standalone Windows command-line tool as signed archives.
 .DESCRIPTION
 Writes powerbginfo-<version>-win-x64.zip, the win-arm64 one and their checksums to Artefacts/Cli.
+Attach them to the GitHub release yourself.
 The Linux and macOS archives are built and attached by the cli-release workflow when a release is published.
 .PARAMETER Runtime
 The Windows runtimes to build.

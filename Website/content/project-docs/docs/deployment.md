@@ -486,7 +486,7 @@ render once with `-NoApply` and read the warnings before deploying.
 
 Such a file does not need PowerShell on the target either. The
 [command-line tool](../command-line/) renders it, checks it before you deploy
-and draws every monitor at its own size.
+and draws one image per monitor.
 
 ## Keeping sign-in fast
 

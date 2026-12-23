@@ -19,7 +19,7 @@ internal sealed class RenderCommand {
         Parser = ParseTimeout
     };
     private readonly Option<int> _monitor = new("--monitor", "-m") { Description = "The monitor to render for.", ValueName = "index", Group = "Desktop" };
-    private readonly Option<bool> _allMonitors = new("--all-monitors") { Description = "Render one image per monitor, each at its own size.", Group = "Desktop" };
+    private readonly Option<bool> _allMonitors = new("--all-monitors") { Description = "Render one image per monitor.", Group = "Desktop" };
     private readonly Option<BgInfoTarget> _target = new("--target") { Description = "Where the image goes.", Group = "Desktop" };
     private readonly Option<bool> _noApply = new("--no-apply") { Description = "Only write the image. Same as --target file.", Group = "Desktop" };
     private readonly Option<bool> _noSlideshow = new("--disable-wallpaper-slideshow") { Description = "Replace a running Windows slideshow with one image.", Group = "Desktop" };
@@ -79,7 +79,8 @@ internal sealed class RenderCommand {
     private static string? Expand(string? path) => string.IsNullOrWhiteSpace(path) ? null : Environment.ExpandEnvironmentVariables(path);
 
     private IReadOnlyList<string> Render(CommandContext context, Action<string> warning) {
-        var configuration = PathOf(context, _script) is { } script
+        var script = PathOf(context, _script);
+        var configuration = script != null
             ? PowerShellConfigurationLoader.Load(script, PathOf(context, _module), PathOf(context, _powerShell), context.GetValue(_scriptTimeout))
             : BgInfoConfigurationJson.Load(Layout(context)!, null, warning);
 
@@ -95,6 +96,11 @@ internal sealed class RenderCommand {
             Directory.CreateDirectory(Path.GetDirectoryName(exportPath)!);
             BgInfoConfigurationJson.Save(configuration, exportPath);
             if (context.GetValue(_exportOnly)) return new[] { exportPath };
+        }
+
+        // A script's folder is the base of a relative --directory too, so a scheduled task does not write to System32.
+        if (script != null && !Path.IsPathRooted(configuration.ConfigurationDirectory) && configuration.ConfigurationDirectory.Length > 0) {
+            configuration.ConfigurationDirectory = Path.GetFullPath(configuration.ConfigurationDirectory, Path.GetDirectoryName(Path.GetFullPath(script))!);
         }
 
         return context.GetValue(_allMonitors)

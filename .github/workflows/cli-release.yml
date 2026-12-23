@@ -41,7 +41,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Publish
-        run: dotnet publish Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj -c Release -r ${{ matrix.rid }} -p:PublishProfile=Standalone -o out
+        shell: pwsh
+        run: |
+          # The manifest in a release tag can still hold the previous version, so the tag decides.
+          $version = $env:GITHUB_EVENT_NAME -eq 'release' ? @("-p:VersionPrefix=$($env:GITHUB_REF_NAME.TrimStart('v'))") : @()
+          dotnet publish Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj -c Release -r ${{ matrix.rid }} -p:PublishProfile=Standalone -o out @version
       - name: Run it
         shell: pwsh
         run: |

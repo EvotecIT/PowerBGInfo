@@ -55,11 +55,11 @@ standard error.
 
 | Option | Meaning |
 | --- | --- |
-| `--all-monitors` | One image per monitor, each at its own size. The lock screen and other users' profiles get the primary monitor's image. |
+| `--all-monitors` | One image per monitor. A generated background is drawn at each monitor's own size; a layout with a fixed image keeps that image's size. The lock screen and other users' profiles get the primary monitor's image. |
 | `--monitor <index>` | One monitor. `doctor` lists the indexes. |
 | `--target <target>` | `wallpaper`, `logon-screen`, `both` or `file`, instead of the layout's own target. |
 | `--no-apply` | Only write the image. |
-| `--directory <directory>` | The folder for the image and chart history. |
+| `--directory <directory>` | The folder for the image and chart history. With `--script`, a relative folder starts at the script's folder. |
 | `--log <file>` | Adds the start, warnings, images and errors of each run to a file. At 1 MB the file is renamed to `.old` and a new one starts. |
 | `--script <file>` | Runs a PowerShell script that returns the layout. This needs PowerShell and the module. |
 
@@ -114,4 +114,3 @@ versions can show a console window for a moment.
 | `0` | Done. Warnings do not change this. |
 | `1` | The run failed, or `validate --strict` found something. |
 | `2` | The command line is wrong, such as a misspelled option. |
-| `130` | Cancelled with Ctrl+C. |

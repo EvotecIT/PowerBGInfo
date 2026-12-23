@@ -6,7 +6,7 @@ namespace PowerBGInfo;
 public static class BgInfoConfigurationValidator {
     // These name files and values, so finding a computer or user name in them is not a mistake.
     private static readonly HashSet<string> NonTextKeys = new(StringComparer.OrdinalIgnoreCase) {
-        "BuiltinValue", "ForEach", "Id", "FilePath", "ConfigurationDirectory", "OutputFileName", "ImagePath", "Path"
+        "BuiltinValue", "ForEach", "Id", "FilePath", "ConfigurationDirectory", "OutputFileName", "ImagePath", "Path", "HeroBadgeImagePath"
     };
 
     /// <summary>
@@ -27,6 +27,9 @@ public static class BgInfoConfigurationValidator {
         CheckFile(configuration.FilePath, "FilePath", problems);
         CheckFile(configuration.Background?.ImagePath, "Background.ImagePath", problems);
         for (var i = 0; i < configuration.Images.Count; i++) CheckFile(configuration.Images[i]?.Path, $"Images[{i}].Path", problems);
+        for (var i = 0; i < configuration.VisualCanvases.Count; i++) {
+            if (configuration.VisualCanvases[i] is { HeroBadgeVisible: true } canvas) CheckFile(canvas.HeroBadgeImagePath, $"VisualCanvases[{i}].HeroBadgeImagePath", problems);
+        }
 
         CheckFixedValues(BgInfoJsonTree.Parse(File.ReadAllText(path)), string.Empty, ReadOwnValues(), problems);
         return problems;
@@ -51,8 +54,11 @@ public static class BgInfoConfigurationValidator {
             var value = SystemInfoProvider.GetValue(name);
             if (string.IsNullOrWhiteSpace(value) || value == SystemInfoProvider.Unknown) continue;
             // User names such as "admin" are ordinary words, so only a text that is nothing else counts.
-            var pattern = name == "UserName" ? "^" + Regex.Escape(value) + "$" : @"(?<![\w-])" + Regex.Escape(value) + @"(?![\w-])";
-            own.Add((name, new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)));
+            // A computer with several addresses lists them all in one value.
+            foreach (var part in value.Split(new[] { " / " }, StringSplitOptions.RemoveEmptyEntries)) {
+                var pattern = name == "UserName" ? "^" + Regex.Escape(part) + "$" : @"(?<![\w-])" + Regex.Escape(part) + @"(?![\w-]|\.\w)";
+                own.Add((name, new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)));
+            }
         }
         return own;
     }

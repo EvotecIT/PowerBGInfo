@@ -21,12 +21,13 @@ public partial class BgInfoGenerator {
     }
 
     /// <summary>
-    /// Generates one image per monitor, each at the size of its own screen. System values and chart samples are read once
+    /// Generates one image per monitor, each named after its monitor. Generated backgrounds get the size of the screen;
+    /// a fixed image keeps its own. System values and chart samples are read once
     /// and shared by all images. The lock screen and other users' profiles hold one image, so they get the primary monitor's.
     /// Without a readable monitor, or while a Windows slideshow covers the desktop, this is the same as <see cref="Generate"/>.
     /// </summary>
     /// <param name="config">Configuration controlling layout and output. Its monitor index is ignored.</param>
-    /// <returns>Paths to the generated images, in monitor order.</returns>
+    /// <returns>Paths to the generated images, the primary monitor's first.</returns>
     /// <exception cref="TimeoutException">Another run for this user has not finished within five minutes.</exception>
     public IReadOnlyList<string> GenerateForAllMonitors(BgInfoConfiguration config) {
         if (config == null) throw new ArgumentNullException(nameof(config));
@@ -42,14 +43,20 @@ public partial class BgInfoGenerator {
         try {
             return RunOnce(() => {
                 var outputs = new List<string>();
-                foreach (var monitor in monitors) {
+                // The primary monitor's run does the shared work, so it must not be the one a slideshow or a failure skips.
+                foreach (var monitor in monitors.OrderByDescending(monitor => monitor == shared)) {
                     config.MonitorIndex = monitor.Index;
                     config.OutputFileName = MonitorFileName(outputFileName, monitor.Index);
                     config.ApplyToAllUsers = applyToAllUsers && monitor == shared;
                     config.Target = monitor == shared ? target : target & ~BgInfoTarget.LogonScreen;
                     // A run that only sets the lock screen has nothing left to do for the other monitors.
                     if (config.Target == 0) continue;
-                    outputs.Add(GenerateAndResetTheme(config));
+                    try {
+                        outputs.Add(GenerateAndResetTheme(config));
+                    } catch {
+                        WriteWarning($"Monitor {monitor.Index} failed. Finished before it: {(outputs.Count == 0 ? "none" : string.Join(", ", outputs))}.");
+                        throw;
+                    }
                     if (_updatedSlideshow) break;
                 }
                 return outputs;
