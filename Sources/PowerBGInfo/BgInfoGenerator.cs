@@ -152,7 +152,7 @@ public partial class BgInfoGenerator
         }
         var pristineDesktopBackground = config.HasSynthesizedDesktopBackground ? image.Composition.ToPng() : null;
 
-        var expandedEntries = BgInfoVariableResolver.ExpandEntries(config, _text);
+        var expandedEntries = ExpandEntries(config);
         var entryLayouts = BuildEntryLayouts(image, config, expandedEntries);
         var (highestWidth, totalWidth) = MeasureTextColumns(
             entryLayouts.Select(layout => (layout.Entry.Type == BgInfoEntryType.Label, layout.LabelWidth, layout.ValueWidth)),

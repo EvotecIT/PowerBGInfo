@@ -13,16 +13,20 @@ public sealed class BgInfoConfigurationValidatorTests : IDisposable {
         var problems = Validate(new {
             FilePath = "missing.jpg",
             Entries = new object[] {
-                new { Name = "Computer", Value = $"This is {host}." },
-                new { Name = "Computer", Value = "{{HostName}}" },
-                new { Name = "Not a match", Value = $"x{host}x" }
+                new { Name = "A", Value = $"This is {host}." },
+                new { Name = "B", Value = "{{HostName}}" },
+                new { Name = "C", Value = $"x{host}x" },
+                // No computer has this volume, and the text must be checked all the same.
+                new { Name = "{{DriveLetter}}", Value = "{{FreePercnt}}", ForEach = "Drives" }
             },
+            Variables = new[] { new { Name = "Drives", Provider = "Volumes", Argument = "/no-such-volume" } },
             VisualCanvases = new[] { new { HeroBadgeImagePath = "badge.png" } },
             Widgets = new[] { new { Kind = "Metric", Label = "Up", Value = "{{Uptme}}" } }
         });
 
         Assert.Collection(problems.OrderBy(problem => problem, StringComparer.Ordinal),
             problem => Assert.Matches(@"^Entries\[0\]\.Value: .*\{\{(HostName|FQDN)\}\}", problem),
+            problem => Assert.Matches(@"^Entries\[3\]\.Value: .*Did you mean 'FreePercent'", problem),
             problem => Assert.Matches(@"^FilePath: .*missing\.jpg' was not found", problem),
             problem => Assert.Matches(@"^VisualCanvases\[0\]\.HeroBadgeImagePath: .*badge\.png' was not found", problem),
             problem => Assert.Matches(@"^Widgets\[0\]\.Value: .*Did you mean 'Uptime'", problem));

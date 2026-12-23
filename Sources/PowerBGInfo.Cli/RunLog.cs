@@ -16,7 +16,8 @@ internal sealed class RunLog {
     public RunLog(string path) {
         _path = Path.GetFullPath(path);
         try {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            // A drive root has no parent; writing to it then fails like any other folder.
+            if (Path.GetDirectoryName(_path) is { } directory) Directory.CreateDirectory(directory);
             // One earlier file is kept, so a problem from the last days can still be looked up.
             if (File.Exists(_path) && new FileInfo(_path).Length > MaximumBytes) File.Move(_path, _path + ".old", overwrite: true);
         } catch (Exception problem) when (problem is IOException or UnauthorizedAccessException) {

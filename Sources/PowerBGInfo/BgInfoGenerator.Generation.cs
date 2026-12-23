@@ -3,6 +3,7 @@ namespace PowerBGInfo;
 public partial class BgInfoGenerator {
     private IReadOnlyList<BgInfoMonitor> _fileMonitors = Array.Empty<BgInfoMonitor>();
     private (IReadOnlyList<BgInfoChart> Charts, IReadOnlyList<IReadOnlyList<double>> Values)? _sampledCharts;
+    private (IReadOnlyList<BgInfoVariable> Source, IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> Values)? _variables;
     private bool _updatedSlideshow;
 
     /// <summary>Replaces the monitor lookup of <see cref="GenerateForAllMonitors"/>; tests use it to stand in for a desktop.</summary>
@@ -31,36 +32,39 @@ public partial class BgInfoGenerator {
     /// <exception cref="TimeoutException">Another run for this user has not finished within five minutes.</exception>
     public IReadOnlyList<string> GenerateForAllMonitors(BgInfoConfiguration config) {
         if (config == null) throw new ArgumentNullException(nameof(config));
+        return RunOnce(() => GenerateMonitors(config));
+    }
+
+    // Runs under the generation lock, so an overlapping run of the same objects never sees the temporary settings.
+    private IReadOnlyList<string> GenerateMonitors(BgInfoConfiguration config) {
         var monitors = Monitors();
         if (monitors.Count == 0) {
             WriteWarning("No monitor size could be read, so one image is generated.");
-            return new[] { Generate(config) };
+            return new[] { GenerateAndResetTheme(config) };
         }
 
         var (monitorIndex, outputFileName, target, applyToAllUsers) = (config.MonitorIndex, config.OutputFileName, config.Target, config.ApplyToAllUsers);
         var shared = monitors.FirstOrDefault(monitor => monitor.Primary) ?? monitors[0];
+        var outputs = new List<string>();
         _fileMonitors = monitors;
         try {
-            return RunOnce(() => {
-                var outputs = new List<string>();
-                // The primary monitor's run does the shared work, so it must not be the one a slideshow or a failure skips.
-                foreach (var monitor in monitors.OrderByDescending(monitor => monitor == shared)) {
-                    config.MonitorIndex = monitor.Index;
-                    config.OutputFileName = MonitorFileName(outputFileName, monitor.Index);
-                    config.ApplyToAllUsers = applyToAllUsers && monitor == shared;
-                    config.Target = monitor == shared ? target : target & ~BgInfoTarget.LogonScreen;
-                    // A run that only sets the lock screen has nothing left to do for the other monitors.
-                    if (config.Target == 0) continue;
-                    try {
-                        outputs.Add(GenerateAndResetTheme(config));
-                    } catch {
-                        WriteWarning($"Monitor {monitor.Index} failed. Finished before it: {(outputs.Count == 0 ? "none" : string.Join(", ", outputs))}.");
-                        throw;
-                    }
-                    if (_updatedSlideshow) break;
+            // The primary monitor's run does the shared work, so it must not be the one a slideshow or a failure skips.
+            foreach (var monitor in monitors.OrderByDescending(monitor => monitor == shared)) {
+                config.MonitorIndex = monitor.Index;
+                config.OutputFileName = MonitorFileName(outputFileName, monitor.Index);
+                config.ApplyToAllUsers = applyToAllUsers && monitor == shared;
+                config.Target = monitor == shared ? target : target & ~BgInfoTarget.LogonScreen;
+                // A run that only sets the lock screen has nothing left to do for the other monitors.
+                if (config.Target == 0) continue;
+                try {
+                    outputs.Add(GenerateAndResetTheme(config));
+                } catch {
+                    WriteWarning($"Monitor {monitor.Index} failed. Finished before it: {(outputs.Count == 0 ? "none" : string.Join(", ", outputs))}.");
+                    throw;
                 }
-                return outputs;
-            });
+                if (_updatedSlideshow) break;
+            }
+            return outputs;
         } finally {
             _fileMonitors = Array.Empty<BgInfoMonitor>();
             (config.MonitorIndex, config.OutputFileName, config.Target, config.ApplyToAllUsers) = (monitorIndex, outputFileName, target, applyToAllUsers);
@@ -73,10 +77,19 @@ public partial class BgInfoGenerator {
         return outputFileName.Substring(0, outputFileName.Length - extension.Length) + $"-monitor-{monitorIndex}" + extension;
     }
 
+    /// <summary>Expands the entries with volume values that are read once per run, so all its images agree.</summary>
+    private IReadOnlyList<BgInfoEntry> ExpandEntries(BgInfoConfiguration config) {
+        if (_variables is not { } read || !ReferenceEquals(read.Source, config.Variables)) {
+            _variables = read = (config.Variables, BgInfoVariableResolver.ResolveVariables(config.Variables));
+        }
+        return BgInfoVariableResolver.ExpandEntries(config, read.Values, _text);
+    }
+
     private T RunOnce<T>(Func<T> generate) {
         using var generation = BgInfoGenerationLease.Acquire();
         _text = new BgInfoTextResolver(Warning);
         _sampledCharts = null;
+        _variables = null;
         var timeLimit = new SystemInfoTimeLimit(SystemInfoTimeLimit.PerRun);
         T output;
         try {

@@ -20,6 +20,8 @@ permissions:
 
 env:
   DOTNET_NOLOGO: true
+  # The version is compared and becomes part of the file name, so it must be plain text.
+  NO_COLOR: 1
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
@@ -55,6 +57,7 @@ jobs:
           $size = (Get-Item $tool).Length
           if ($size -gt 160MB) { throw "The program grew to $($size / 1MB) MB. Find what was added before raising the limit." }
           $version = & $tool --version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected version text: $version" }
           if ($env:GITHUB_EVENT_NAME -eq 'release' -and "v$version" -ne $env:GITHUB_REF_NAME) { throw "The program reports $version in release $env:GITHUB_REF_NAME." }
           & $tool doctor
           if ($LASTEXITCODE -ne 0) { throw 'doctor failed.' }

@@ -66,13 +66,16 @@ public sealed class CommandLineTests : IDisposable {
         Assert.Contains("Error: System.IO.FileNotFoundException", text);
     }
 
-    [Fact]
-    public void AnUnwritableLogDoesNotStopTheRun() {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnUnwritableLogDoesNotStopTheRun(bool root) {
         var layout = Path.Combine(_folder.FullName, "layout.json");
         File.WriteAllText(layout, """{ "OutputFileName": "out.png", "Background": { "Width": 16, "Height": 12 } }""");
 
-        // The folder itself cannot be opened as a file.
-        Assert.Equal(0, Program.Main([layout, "--no-apply", "--log", _folder.FullName]));
+        // A folder cannot be opened as a file.
+        var log = root ? Path.GetPathRoot(_folder.FullName)! : _folder.FullName;
+        Assert.Equal(0, Program.Main([layout, "--no-apply", "--log", log]));
         Assert.True(File.Exists(Path.Combine(_folder.FullName, "out.png")));
     }
 

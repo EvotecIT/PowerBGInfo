@@ -21,7 +21,7 @@ public static class BgInfoConfigurationValidator {
 
         // Placeholder text stands in for the values, so no system query runs.
         var text = new BgInfoTextResolver(problems.Add, name => name);
-        BgInfoVariableResolver.ExpandEntries(configuration, text);
+        BgInfoVariableResolver.ExpandEntries(configuration, BgInfoVariableResolver.SampleVariables(configuration.Variables), text);
         text.Fill(configuration).Dispose();
 
         CheckFile(configuration.FilePath, "FilePath", problems);
@@ -42,7 +42,7 @@ public static class BgInfoConfigurationValidator {
             return;
         }
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        if (profile.Length > 0 && path!.StartsWith(profile + Path.DirectorySeparatorChar, BgInfoPaths.Comparison)) {
+        if (profile.Length > 0 && Path.GetFullPath(path!).StartsWith(profile + Path.DirectorySeparatorChar, BgInfoPaths.Comparison)) {
             problems.Add($"{place}: '{path}' is in your user profile, which other users and computers cannot read.");
         }
     }

@@ -6,7 +6,7 @@ layout: docs
 
 `powerbginfo` draws a JSON layout and sets it as the wallpaper. It is one
 file that needs neither PowerShell nor an installed .NET, so a fleet needs
-two files: the program and your layout.
+two files, the program and your layout, plus any images the layout uses.
 
 Use it when the layout holds built-in values, such as the
 [live JSON layouts](../layouts-and-overlays/#live-json-layouts). Use the
@@ -55,11 +55,12 @@ standard error.
 
 | Option | Meaning |
 | --- | --- |
-| `--all-monitors` | One image per monitor. A generated background is drawn at each monitor's own size; a layout with a fixed image keeps that image's size. The lock screen and other users' profiles get the primary monitor's image. |
+| `--all-monitors` | One image per monitor. A generated background is drawn at each monitor's own size; a layout with a fixed image keeps that image's size. The lock screen and other users' profiles get the primary monitor's image. While a Windows slideshow runs, the slideshow is updated instead. |
 | `--monitor <index>` | One monitor. `doctor` lists the indexes. |
 | `--target <target>` | `wallpaper`, `logon-screen`, `both` or `file`, instead of the layout's own target. |
 | `--no-apply` | Only write the image. |
 | `--directory <directory>` | The folder for the image and chart history. With `--script`, a relative folder starts at the script's folder. |
+| `--disable-wallpaper-slideshow` | Replaces a running Windows slideshow with still images. |
 | `--log <file>` | Adds the start, warnings, images and errors of each run to a file. At 1 MB the file is renamed to `.old` and a new one starts. |
 | `--script <file>` | Runs a PowerShell script that returns the layout. This needs PowerShell and the module. |
 

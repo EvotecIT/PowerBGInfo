@@ -57,7 +57,7 @@ public partial class BgInfoGenerator
 
         var generatedPaths = new List<string>(sourcePaths.Length);
         // Text entries come first when time for system values runs out. The resolver keeps what it reads for every image.
-        BgInfoVariableResolver.ExpandEntries(config, _text);
+        ExpandEntries(config);
         var chartValues = ResolveAllChartValues(config, DateTimeOffset.UtcNow);
         for (int i = 0; i < sourcePaths.Length; i++)
         {

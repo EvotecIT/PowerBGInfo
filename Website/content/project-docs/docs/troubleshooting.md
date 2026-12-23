@@ -111,7 +111,7 @@ reports those fit adjustments.
 There is no importer for `.bgi` files; rebuild the layout in PowerShell or as
 a JSON file. Like `Bginfo.exe` with a `.bgi` file, the
 [command-line tool](../command-line/) with a JSON file needs nothing else on
-the computer.
+the computer, apart from any images the layout uses.
 Common BGInfo fields map to `New-BGInfoValue -BuiltinValue`:
 
 | BGInfo field | PowerBGInfo |
@@ -200,6 +200,9 @@ SYSTEM's account first; only a subsequent policy fallback is device-wide.
 - One run renders one monitor (`-MonitorIndex`, default `0`). Loop over
   `Get-BGInfoMonitor`, as the reference script does.
 - The [command-line tool](../command-line/) does this with `--all-monitors`.
+  While a Windows slideshow runs, it updates the slideshow for the whole
+  desktop instead; add `--disable-wallpaper-slideshow` to replace the
+  slideshow with one image per monitor.
 - Each monitor needs its own `-OutputFileName`. If two monitors point at
   the same file, both show whatever was written last.
 - On some Remote Desktop session hosts the monitors have no device path and
