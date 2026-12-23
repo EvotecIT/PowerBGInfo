@@ -8,6 +8,8 @@
   href: cross-platform/
 - title: Layouts and overlays
   href: layouts-and-overlays/
+- title: Command-line tool
+  href: command-line/
 - title: Run in production
   href: deployment/
 - title: Task Scheduler

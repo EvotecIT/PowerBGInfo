@@ -49,6 +49,15 @@ internal static partial class BgInfoVariableResolver {
         return resolved;
     }
 
+    /// <summary>One made-up item per variable, to check repeated entries without the volumes they are written for.</summary>
+    internal static IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> SampleVariables(IEnumerable<BgInfoVariable> variables) {
+        var samples = new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var variable in variables) {
+            if (!string.IsNullOrWhiteSpace(variable.Name)) samples[variable.Name] = new[] { DescribeVolume(0, "C:\\", "System", "NTFS", DriveType.Fixed, 2, 1) };
+        }
+        return samples;
+    }
+
     internal static IReadOnlyList<IReadOnlyDictionary<string, string>> ResolveVariable(BgInfoVariable variable) {
         if (variable == null) throw new ArgumentNullException(nameof(variable));
 
@@ -136,33 +145,36 @@ internal static partial class BgInfoVariableResolver {
                 continue;
             }
 
-            ulong usedSpace = totalSize > freeSpace ? totalSize - freeSpace : 0;
-            double freePercent = totalSize > 0 ? (double)freeSpace / totalSize * 100d : 0d;
-            double usedPercent = totalSize > 0 ? (double)usedSpace / totalSize * 100d : 0d;
-            var context = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
-                ["Index"] = index.ToString(CultureInfo.CurrentCulture),
-                ["DriveLetter"] = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows) ? NormalizeDriveLetter(drive.Name) ?? string.Empty : string.Empty,
-                ["DriveRoot"] = drive.Name,
-                ["Name"] = drive.Name,
-                ["VolumeLabel"] = drive.VolumeLabel ?? string.Empty,
-                ["DriveFormat"] = drive.DriveFormat ?? string.Empty,
-                ["DriveType"] = drive.DriveType.ToString(),
-                ["TotalSize"] = FormatBytes(totalSize),
-                ["TotalSizeBytes"] = totalSize.ToString(CultureInfo.CurrentCulture),
-                ["SizeRemaining"] = FormatBytes(freeSpace),
-                ["SizeRemainingBytes"] = freeSpace.ToString(CultureInfo.CurrentCulture),
-                ["FreeSpace"] = FormatBytes(freeSpace),
-                ["FreeSpaceBytes"] = freeSpace.ToString(CultureInfo.CurrentCulture),
-                ["UsedSpace"] = FormatBytes(usedSpace),
-                ["UsedSpaceBytes"] = usedSpace.ToString(CultureInfo.CurrentCulture),
-                ["FreePercent"] = freePercent.ToString("0.##", CultureInfo.CurrentCulture),
-                ["UsedPercent"] = usedPercent.ToString("0.##", CultureInfo.CurrentCulture)
-            };
-            values.Add(context);
+            values.Add(DescribeVolume(index, drive.Name, drive.VolumeLabel, drive.DriveFormat, drive.DriveType, totalSize, freeSpace));
             index++;
         }
 
         return values;
+    }
+
+    private static IReadOnlyDictionary<string, string> DescribeVolume(int index, string name, string? label, string? format, DriveType type, ulong totalSize, ulong freeSpace) {
+        ulong usedSpace = totalSize > freeSpace ? totalSize - freeSpace : 0;
+        double freePercent = totalSize > 0 ? (double)freeSpace / totalSize * 100d : 0d;
+        double usedPercent = totalSize > 0 ? (double)usedSpace / totalSize * 100d : 0d;
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
+            ["Index"] = index.ToString(CultureInfo.CurrentCulture),
+            ["DriveLetter"] = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows) ? NormalizeDriveLetter(name) ?? string.Empty : string.Empty,
+            ["DriveRoot"] = name,
+            ["Name"] = name,
+            ["VolumeLabel"] = label ?? string.Empty,
+            ["DriveFormat"] = format ?? string.Empty,
+            ["DriveType"] = type.ToString(),
+            ["TotalSize"] = FormatBytes(totalSize),
+            ["TotalSizeBytes"] = totalSize.ToString(CultureInfo.CurrentCulture),
+            ["SizeRemaining"] = FormatBytes(freeSpace),
+            ["SizeRemainingBytes"] = freeSpace.ToString(CultureInfo.CurrentCulture),
+            ["FreeSpace"] = FormatBytes(freeSpace),
+            ["FreeSpaceBytes"] = freeSpace.ToString(CultureInfo.CurrentCulture),
+            ["UsedSpace"] = FormatBytes(usedSpace),
+            ["UsedSpaceBytes"] = usedSpace.ToString(CultureInfo.CurrentCulture),
+            ["FreePercent"] = freePercent.ToString("0.##", CultureInfo.CurrentCulture),
+            ["UsedPercent"] = usedPercent.ToString("0.##", CultureInfo.CurrentCulture)
+        };
     }
 
     private static string FormatBytes(ulong value) {

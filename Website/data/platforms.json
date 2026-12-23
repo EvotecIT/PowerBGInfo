@@ -135,7 +135,7 @@
       "kde": "preview",
       "headless": "preview",
       "notes": {
-        "windows": "Get-BGInfoCapability and --doctor"
+        "windows": "Get-BGInfoCapability and powerbginfo doctor"
       }
     }
   ],

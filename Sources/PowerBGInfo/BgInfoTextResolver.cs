@@ -14,8 +14,14 @@ internal sealed class BgInfoTextResolver {
     private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
     private readonly Action<string>? _warning;
+    private readonly Func<string, string> _readValue;
 
-    public BgInfoTextResolver(Action<string>? warning = null) => _warning = warning;
+    /// <param name="warning">Receives a message for each unknown name.</param>
+    /// <param name="readValue">Supplies the values; the default reads them from this computer.</param>
+    public BgInfoTextResolver(Action<string>? warning = null, Func<string, string>? readValue = null) {
+        _warning = warning;
+        _readValue = readValue ?? SystemInfoProvider.GetValue;
+    }
 
     /// <summary>Reads a built-in value, reporting a name that does not exist.</summary>
     public string Builtin(string name, string path) {
@@ -54,7 +60,7 @@ internal sealed class BgInfoTextResolver {
     }
 
     private string Read(string name) {
-        if (!_values.TryGetValue(name, out var value)) _values[name] = value = SystemInfoProvider.GetValue(name);
+        if (!_values.TryGetValue(name, out var value)) _values[name] = value = _readValue(name);
         return value;
     }
 

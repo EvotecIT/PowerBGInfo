@@ -435,6 +435,11 @@
         "body": "What one run does, choosing a route, the reference script"
       },
       {
+        "title": "Command-line tool",
+        "slug": "command-line/",
+        "body": "One program and one JSON file, without PowerShell or the module"
+      },
+      {
         "title": "Task Scheduler",
         "slug": "task-scheduler/",
         "body": "Logon, unlock and timed refresh"

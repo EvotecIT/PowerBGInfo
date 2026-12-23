@@ -1,11 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFrameworks>net472;net8.0;net8.0-windows;net9.0-windows;net10.0</TargetFrameworks>
+        <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <LangVersion>Latest</LangVersion>
+        <Description>Shows live computer information on the desktop wallpaper from one JSON layout.</Description>
+        <Company>Evotec</Company>
+        <Product>PowerBGInfo</Product>
+        <Copyright>(c) 2011 - 2026 Przemyslaw Klys @ Evotec. All rights reserved.</Copyright>
+        <!-- The command-line tool is released with the module and carries its version. -->
+        <ModuleManifest>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../PowerBGInfo.psd1'))</ModuleManifest>
+        <VersionPrefix>$([System.Text.RegularExpressions.Regex]::Match($(ModuleManifest), "ModuleVersion\s*=\s*'([0-9.]+)'").Groups[1].Value)</VersionPrefix>
+        <ModuleManifest />
+        <ApplicationManifest>app.manifest</ApplicationManifest>
+        <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     </PropertyGroup>
     <ItemGroup>
+        <PackageReference Include="ConsoleMonster.Commands" Version="3.2.2" />
         <ProjectReference Include="..\\PowerBGInfo\\PowerBGInfo.csproj" GlobalPropertiesToRemove="PublishAot;PublishProfile;RuntimeIdentifier;SelfContained" />
         <EmbeddedResource Include="Resources/ConfigurationWrapper.ps1" LogicalName="PowerBGInfo.Cli.ConfigurationWrapper.ps1" />
         <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">

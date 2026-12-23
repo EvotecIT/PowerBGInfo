@@ -21,7 +21,15 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <ProjectReference Include="..\PowerBGInfo\PowerBGInfo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <ProjectReference Include="..\PowerBGInfo.Cli\PowerBGInfo.Cli.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
+    <!-- The command-line tool only targets .NET 10. -->
+    <Compile Remove="CommandLineTests.cs;PowerShellConfigurationProcessTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

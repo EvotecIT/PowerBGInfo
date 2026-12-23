@@ -10,12 +10,8 @@ using System.Threading.Tasks;
 namespace PowerBGInfo.Cli;
 
 internal static class PowerShellConfigurationLoader {
-    internal sealed class LoadResult {
-        public BgInfoConfiguration Configuration { get; set; } = null!;
-        public string ScriptDirectory { get; set; } = string.Empty;
-    }
-
-    public static LoadResult Load(string scriptPath, string? modulePath, string? powerShellPath, TimeSpan? timeout = null) {
+    /// <summary>Runs a script and returns its configuration. Relative paths in it start at the script's folder.</summary>
+    public static BgInfoConfiguration Load(string scriptPath, string? modulePath, string? powerShellPath, TimeSpan? timeout = null) {
         if (string.IsNullOrWhiteSpace(scriptPath)) {
             throw new ArgumentException("Script path is required.", nameof(scriptPath));
         }
@@ -43,10 +39,7 @@ internal static class PowerShellConfigurationLoader {
             throw new InvalidOperationException($"The PowerShell script did not produce a BGInfo configuration at '{tempJsonPath}'.");
         }
 
-        return new LoadResult {
-            Configuration = BgInfoConfigurationJson.Load(tempJsonPath, Path.GetDirectoryName(fullScriptPath)),
-            ScriptDirectory = Path.GetDirectoryName(fullScriptPath) ?? Environment.CurrentDirectory
-        };
+        return BgInfoConfigurationJson.Load(tempJsonPath, Path.GetDirectoryName(fullScriptPath));
     }
 
     private static void RunPowerShell(string wrapperPath, string scriptPath, string outputPath, string? modulePath, string? powerShellPath, TimeSpan timeout) {

@@ -51,12 +51,15 @@ public partial class BgInfoGenerator
 
     private IReadOnlyList<IReadOnlyList<double>> ResolveAllChartValues(BgInfoConfiguration config, DateTimeOffset now)
     {
+        // Images of one run share the samples; reading again would add several history points per run.
+        if (_sampledCharts is { } sampled && ReferenceEquals(sampled.Charts, config.Charts)) return sampled.Values;
         var values = new IReadOnlyList<double>[config.Charts.Count];
         for (var i = 0; i < config.Charts.Count; i++)
         {
             var chart = config.Charts[i];
             values[i] = ResolveChartValues(config, chart, now, i, Warning);
         }
+        _sampledCharts = (config.Charts, values);
         return values;
     }
 

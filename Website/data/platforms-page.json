@@ -8,11 +8,11 @@
     "eyebrow": "Windows, macOS, Linux and headless",
     "title": "What runs where",
     "lede": "Windows is supported today. macOS, Linux and headless rendering are in preview: the work is in PowerBGInfo pull request #91 and ships with the next release, together with new DesktopManager and ChartForgeX releases.",
-    "check": "A rendered image does not prove that a desktop accepted it. `Get-BGInfoCapability` and the CLI's `--doctor` report what the current desktop can do before you apply anything.",
+    "check": "A rendered image does not prove that a desktop accepted it. `Get-BGInfoCapability` and `powerbginfo doctor` report what the current desktop can do before you apply anything.",
     "term": {
-      "title": "PowerBGInfo.Cli --doctor",
+      "title": "powerbginfo doctor",
       "prompt": "%",
-      "command": "PowerBGInfo.Cli --doctor",
+      "command": "powerbginfo doctor",
       "output": [
         "Desktop backend: macos",
         "Available: True",
@@ -238,7 +238,7 @@
         "lang": "shell",
         "label": "CLI",
         "lines": [
-          "PowerBGInfo.Cli --config ./helpdesk.json --no-apply --directory ./out"
+          "powerbginfo ./helpdesk.json --no-apply --directory ./out"
         ],
         "note": "The CLI writes the image path to standard output and warnings to standard error."
       },

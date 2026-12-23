@@ -21,10 +21,20 @@ public static class BgInfoRunner {
     /// <returns>Path to the generated image.</returns>
     public static string Run(BgInfoConfiguration configuration, Action<string>? warning) {
         if (configuration == null) throw new ArgumentNullException(nameof(configuration));
-
-        var imageService = new ImageService();
-        var wallpaperService = new WallpaperService { Warning = warning };
-        var generator = new BgInfoGenerator(imageService, wallpaperService) { Warning = warning };
-        return generator.Generate(configuration);
+        return CreateGenerator(warning).Generate(configuration);
     }
+
+    /// <summary>
+    /// Generates one image per monitor, and applies them to the configured target.
+    /// </summary>
+    /// <param name="configuration">BGInfo configuration. Its monitor index is ignored.</param>
+    /// <param name="warning">Receives each warning; null ignores them.</param>
+    /// <returns>Paths to the generated images, the primary monitor's first.</returns>
+    public static IReadOnlyList<string> RunForAllMonitors(BgInfoConfiguration configuration, Action<string>? warning) {
+        if (configuration == null) throw new ArgumentNullException(nameof(configuration));
+        return CreateGenerator(warning).GenerateForAllMonitors(configuration);
+    }
+
+    private static BgInfoGenerator CreateGenerator(Action<string>? warning) =>
+        new(new ImageService(), new WallpaperService { Warning = warning }) { Warning = warning };
 }
