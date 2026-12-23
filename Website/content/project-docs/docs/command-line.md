@@ -55,7 +55,7 @@ standard error.
 
 | Option | Meaning |
 | --- | --- |
-| `--all-monitors` | One image per monitor. A generated background is drawn at each monitor's own size; a layout with a fixed image keeps that image's size. The lock screen and other users' profiles get the primary monitor's image. While a Windows slideshow runs, the slideshow is updated instead. |
+| `--all-monitors` | One image per monitor. A generated background is drawn at each monitor's own size; a layout with a fixed image keeps that image's size. The lock screen and other users' profiles get the primary monitor's image. If a Windows slideshow runs and the layout sets no `FilePath` or `Background` of its own, the slideshow is updated instead. |
 | `--monitor <index>` | One monitor. `doctor` lists the indexes. |
 | `--target <target>` | `wallpaper`, `logon-screen`, `both` or `file`, instead of the layout's own target. |
 | `--no-apply` | Only write the image. |

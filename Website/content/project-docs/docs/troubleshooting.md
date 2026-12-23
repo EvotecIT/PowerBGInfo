@@ -200,8 +200,9 @@ SYSTEM's account first; only a subsequent policy fallback is device-wide.
 - One run renders one monitor (`-MonitorIndex`, default `0`). Loop over
   `Get-BGInfoMonitor`, as the reference script does.
 - The [command-line tool](../command-line/) does this with `--all-monitors`.
-  While a Windows slideshow runs, it updates the slideshow for the whole
-  desktop instead; add `--disable-wallpaper-slideshow` to replace the
+  If a Windows slideshow runs and the layout sets no `FilePath` or
+  `Background` of its own, it updates the slideshow for the whole desktop
+  instead; add `--disable-wallpaper-slideshow` to replace the
   slideshow with one image per monitor.
 - Each monitor needs its own `-OutputFileName`. If two monitors point at
   the same file, both show whatever was written last.
