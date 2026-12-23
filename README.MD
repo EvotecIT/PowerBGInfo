@@ -113,6 +113,7 @@ tested reference script:
 | Guide | Covers |
 | --- | --- |
 | [Run in production](https://evotec.xyz/projects/powerbginfo/docs/deployment/) | What one run does, choosing a route, installing the module for all users, the reference script |
+| [Command-line tool](https://evotec.xyz/projects/powerbginfo/docs/command-line/) | One program and one JSON file, without PowerShell or the module |
 | [Task Scheduler](https://evotec.xyz/projects/powerbginfo/docs/task-scheduler/) | Logon, unlock and timed refresh for every user; machine images as SYSTEM |
 | [Group Policy](https://evotec.xyz/projects/powerbginfo/docs/group-policy/) | Startup install, Preferences scheduled task, logon scripts, wallpaper and lock screen policies |
 | [Microsoft Intune](https://evotec.xyz/projects/powerbginfo/docs/intune/) | Win32 app, platform scripts, Remediations, Personalization CSP |
@@ -459,6 +460,21 @@ wallpaper built this way. Replace the contact details and deploy it.
 [Layouts, themes, widgets and charts](https://evotec.xyz/projects/powerbginfo/docs/layouts-and-overlays/#live-json-layouts)
 lists the keys.
 
+### Without PowerShell
+
+`powerbginfo` is one program that renders such a file on Windows, Linux and
+macOS. It needs neither PowerShell nor an installed .NET:
+
+```powershell
+powerbginfo validate layout.json          # find mistakes before you deploy
+powerbginfo layout.json --all-monitors    # set the wallpaper on every monitor
+```
+
+Archives for each platform are attached to the
+[releases](https://github.com/EvotecIT/PowerBGInfo/releases) after 2.0.10.
+[Command-line tool](https://evotec.xyz/projects/powerbginfo/docs/command-line/)
+covers the options, exit codes and the scheduled task.
+
 The NativeAOT CLI resolves `CpuName` and `RAMSize` through Windows when WMI
 is unavailable. In that case, `RAMSize` reports total installed memory;
 per-module memory sizes, speed and part numbers still require WMI. Other
@@ -488,12 +504,15 @@ to keep the rendered files:
 ./Build/Validate-PowerBGInfo.ps1 -Configuration Release
 ```
 
-For a NativeAOT CLI export, select the portable target and the CLI's publish
-profile. Set the runtime to the build host; this example uses Apple Silicon:
+Build the signed Windows archives of the command-line tool with
+`./Build/Build-Cli.ps1`, or add `-NoSign` for a local test. The Linux and
+macOS archives are built and attached when a release is published.
+
+For a NativeAOT CLI export, select the CLI's publish profile. Set the runtime to the build host; this example uses Apple Silicon:
 
 ```powershell
 dotnet publish ./Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj -c Release `
-    -f net8.0 -r osx-arm64 -p:PublishProfile=NativeAot
+    -r osx-arm64 -p:PublishProfile=NativeAot
 ```
 
 The profile enables AOT for the executable without applying AOT publish settings

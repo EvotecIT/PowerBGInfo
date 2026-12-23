@@ -20,9 +20,9 @@ function Get-BGInfoTestCliPath {
         return $Env:POWERBGINFO_TEST_CLI
     }
 
-    $path = Join-Path -Path $PSScriptRoot -ChildPath "..\PowerBGInfo.Cli\bin\$testConfiguration\net8.0\PowerBGInfo.Cli.dll"
+    $path = Join-Path -Path $PSScriptRoot -ChildPath "..\PowerBGInfo.Cli\bin\$testConfiguration\net10.0\PowerBGInfo.Cli.dll"
     if (-not (Test-Path -LiteralPath $path)) {
-        $path = Join-Path -Path $PSScriptRoot -ChildPath "..\PowerBGInfo.Cli\bin\$fallbackConfiguration\net8.0\PowerBGInfo.Cli.dll"
+        $path = Join-Path -Path $PSScriptRoot -ChildPath "..\PowerBGInfo.Cli\bin\$fallbackConfiguration\net10.0\PowerBGInfo.Cli.dll"
     }
     return $path
 }

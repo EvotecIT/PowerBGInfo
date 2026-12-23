@@ -149,7 +149,7 @@ $moduleProjectPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources/PowerBG
 $testProjectPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj'
 $cliProjectPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources\PowerBGInfo.Cli\PowerBGInfo.Cli.csproj'
 $modulePath = Join-Path -Path $repositoryRoot -ChildPath "Sources/PowerBGInfo.PowerShell/bin/$Configuration/$moduleFramework/PowerBGInfo.PowerShell.dll"
-$cliPath = Join-Path -Path $repositoryRoot -ChildPath "Sources/PowerBGInfo.Cli/bin/$Configuration/net8.0/PowerBGInfo.Cli.dll"
+$cliPath = Join-Path -Path $repositoryRoot -ChildPath "Sources/PowerBGInfo.Cli/bin/$Configuration/net10.0/PowerBGInfo.Cli.dll"
 $validationScriptPath = Join-Path -Path $repositoryRoot -ChildPath 'Examples\Scripts\PowerBGInfo.Validation.Sample.ps1'
 $validationRoot = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath "PowerBGInfo.Validation.$([guid]::NewGuid().ToString('N'))"
 $renderDirectory = Join-Path -Path $validationRoot -ChildPath 'renders'
@@ -182,8 +182,8 @@ try {
     } else {
         dotnet build $moduleProjectPath -c $Configuration -f $moduleFramework @sourceProperties
         Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Portable PowerShell module build'
-        # The managed tests build their .NET 8 CLI project reference for the script checks below.
-        dotnet test $testProjectPath -c $Configuration -f net8.0 @sourceProperties
+        # The managed tests build the CLI project reference for the script checks below.
+        dotnet test $testProjectPath -c $Configuration -f net10.0 @sourceProperties
         Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Portable managed test run'
     }
 
@@ -223,7 +223,7 @@ Invoke-BGInfo -Path '$($validationJsonPath.Replace("'", "''"))' -ConfigurationDi
     Assert-ImageEquivalent -ReferencePath $jsonOutputPath -CandidatePath $powerShellOutputPath -Description 'CLI json vs PowerShell json'
 
     if (-not $SkipPublishSingleFile.IsPresent) {
-        dotnet publish $cliProjectPath -c $Configuration -f net8.0 -r $RuntimeIdentifier --self-contained false -p:PublishSingleFile=true @sourceProperties -o $singleFileDirectory
+        dotnet publish $cliProjectPath -c $Configuration -r $RuntimeIdentifier -p:PublishProfile=Standalone @sourceProperties -o $singleFileDirectory
         Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'Single-file CLI publish'
         $singleFileCliPath = Join-Path -Path $singleFileDirectory -ChildPath $cliExecutableName
         Assert-PathExists -Path $singleFileCliPath -Description 'single-file CLI'
@@ -234,7 +234,7 @@ Invoke-BGInfo -Path '$($validationJsonPath.Replace("'", "''"))' -ConfigurationDi
     }
 
     if (-not $SkipPublishAot.IsPresent) {
-        dotnet publish $cliProjectPath -c $Configuration -f net8.0 -r $RuntimeIdentifier -p:PublishProfile=NativeAot @sourceProperties -o $aotDirectory
+        dotnet publish $cliProjectPath -c $Configuration -r $RuntimeIdentifier -p:PublishProfile=NativeAot @sourceProperties -o $aotDirectory
         Assert-NativeCommandSucceeded -ExitCode $LASTEXITCODE -Description 'NativeAOT CLI publish'
         $aotCliPath = Join-Path -Path $aotDirectory -ChildPath $cliExecutableName
         Assert-PathExists -Path $aotCliPath -Description 'NativeAOT CLI'

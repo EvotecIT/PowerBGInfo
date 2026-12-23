@@ -2,7 +2,7 @@ $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = (Resolve-Path (Join-Path -Path $scriptRoot -ChildPath '..')).Path
 $solutionPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources\PowerBGInfo.sln'
 $modulePath = Join-Path -Path $repositoryRoot -ChildPath 'PowerBGInfo.psd1'
-$cliPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources\PowerBGInfo.Cli\bin\Debug\net8.0-windows\PowerBGInfo.Cli.exe'
+$cliPath = Join-Path -Path $repositoryRoot -ChildPath 'Sources\PowerBGInfo.Cli\bin\Debug\net10.0\PowerBGInfo.Cli.exe'
 
 # Build the current checkout so the example uses the latest source instead of stale binaries.
 & dotnet build $solutionPath -c Debug --nologo | Out-Null

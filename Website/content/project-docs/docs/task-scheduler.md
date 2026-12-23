@@ -118,7 +118,8 @@ What the pieces do:
 - `-WindowStyle Hidden` hides the console once PowerShell starts; a window
   can still flash briefly.
 
-To use PowerShell 7, change `$shell`:
+To run the [command-line tool](../command-line/#deploy-it-on-windows) with a
+JSON layout instead, change `$action`. To use PowerShell 7, change `$shell`:
 
 ```powershell
 $shell = "$env:ProgramFiles\PowerShell\7\pwsh.exe"

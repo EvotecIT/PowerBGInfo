@@ -28,6 +28,10 @@ Every release is Authenticode-signed by Evotec. For machines that run it unatten
 - [Getting the module onto machines](../deployment/#getting-the-module-onto-machines)
 - [Script signing and AllSigned](../security/#script-signing-and-allsigned)
 
+## Without PowerShell
+
+The [command-line tool](../command-line/) is one program that renders JSON layouts on Windows, Linux and macOS. It needs neither the module nor an installed .NET.
+
 ## Next steps
 
 - Review the [project overview](../overview/)

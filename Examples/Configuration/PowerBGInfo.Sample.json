@@ -1,6 +1,6 @@
 {
   "ConfigurationDirectory": "Output",
-  "FilePath": "Samples\\TapC-Evotec-2560x1080.jpg",
+  "FilePath": "..\\Samples\\TapC-Evotec-2560x1080.jpg",
   "MonitorIndex": 0,
   "Target": "Wallpaper",
   "WallpaperFit": "Fill",

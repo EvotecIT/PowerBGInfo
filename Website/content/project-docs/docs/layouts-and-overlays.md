@@ -40,7 +40,7 @@ Colors and sizes you set yourself override the theme and stay as written at ever
 
 `{{HostName}}`, `{{IPv4Address}}`, `{{SerialNumber}}` and every other built-in value name work inside any text: headings, values, chart titles and labels, topology, tiles, lists, tables, timelines, QR codes and Mermaid diagrams. The names are the ones `New-BGInfoValue -BuiltinValue` offers. In Mermaid they work anywhere inside a label; elsewhere, put a space before the braces, because `id{{text}}` draws a hexagon. A value the computer does not provide shows `Unknown`; asset tags are often empty, and macOS hides serial numbers and hardware addresses.
 
-Unknown keys, misspelled value names and unusable colors give a warning with their place, such as `Entries[0].Name`, and the closest known name. The wallpaper is still drawn.
+Unknown keys, misspelled value names and unusable colors give a warning with their place, such as `Entries[0].Name`, and the closest known name. The wallpaper is still drawn. `powerbginfo validate layout.json` runs the same checks without drawing, and also finds missing images and text that holds your own computer's name; see the [command-line tool](../command-line/#check-a-layout-before-you-deploy-it).
 
 ## Widgets
 

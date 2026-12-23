@@ -58,7 +58,7 @@ jobs:
           $json = Join-Path $output 'portable.json'
           New-Item -ItemType Directory -Path $output -Force | Out-Null
           Export-BGInfoConfiguration -InputObject $configuration -Path $json -Force
-          & dotnet ./Sources/PowerBGInfo.Cli/bin/Release/net8.0/PowerBGInfo.Cli.dll --config $json --no-apply
+          & dotnet ./Sources/PowerBGInfo.Cli/bin/Release/net10.0/PowerBGInfo.Cli.dll --config $json --no-apply
           if ($LASTEXITCODE -ne 0) { throw 'Portable CLI render failed.' }
           $image = [ChartForgeX.Raster.RasterImageDecoder]::Read((Join-Path $output 'portable.png'))
           if ($image.Width -ne 640 -or $image.Height -ne 360) { throw 'Unexpected image dimensions.' }
@@ -87,6 +87,9 @@ jobs:
       - name: Run tests
         run: dotnet test Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --framework net8.0-windows --no-build --verbosity normal --logger trx --collect:"XPlat Code Coverage"
 
+      - name: Run tests on .NET 10, with the command-line tool
+        run: dotnet test Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --framework net10.0 --no-build --logger trx
+
       - name: Export config from PowerShell
         shell: pwsh
         run: |
@@ -114,7 +117,7 @@ jobs:
           }
 
       - name: Publish CLI single-file
-        run: dotnet publish Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --framework net8.0-windows --runtime win-x64 --self-contained false -p:PublishSingleFile=true -o artifacts/cli-singlefile
+        run: dotnet publish Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --runtime win-x64 -p:PublishProfile=Standalone -o artifacts/cli-singlefile
 
       - name: Run published CLI with PowerShell-generated config
         shell: pwsh
@@ -151,7 +154,7 @@ jobs:
           }
 
       - name: Publish CLI NativeAOT smoke build
-        run: dotnet publish Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --framework net8.0 --runtime win-x64 -p:PublishProfile=NativeAot -o artifacts/cli-aot
+        run: dotnet publish Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --runtime win-x64 -p:PublishProfile=NativeAot -o artifacts/cli-aot
 
       - name: Run NativeAOT CLI with PowerShell-generated config
         shell: pwsh

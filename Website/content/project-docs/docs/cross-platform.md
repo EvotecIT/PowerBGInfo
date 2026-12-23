@@ -26,8 +26,8 @@ Adjust the spacing and layout for the actual GNOME/KDE panels, docks and chosen
 wallpaper fit. PowerBGInfo does not discover or automatically avoid those areas;
 callers must reserve the space their panels occupy.
 
-The CLI accepts the same JSON configuration on every platform and provides
-`--doctor` for desktop diagnostics. `--no-apply` and `Invoke-BGInfo -NoApply`
+The [command-line tool](../command-line/) accepts the same JSON configuration
+on every platform and provides `doctor` for desktop diagnostics. `--no-apply` and `Invoke-BGInfo -NoApply`
 render file previews even when a saved Windows configuration retains all-user
 options; those options are inactive for the file target.
 

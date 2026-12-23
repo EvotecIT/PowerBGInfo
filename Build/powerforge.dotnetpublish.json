@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/EvotecIT/PSPublishModule/main/Schemas/powerforge.dotnetpublish.schema.json",
+  "SchemaVersion": 1,
+  "DotNet": {
+    "ProjectRoot": "..",
+    "Configuration": "Release",
+    "Restore": false,
+    "Build": false,
+    "NoRestoreInPublish": false,
+    "NoBuildInPublish": false
+  },
+  "SigningProfiles": {
+    "Evotec": {
+      "Provider": "CertificateStore",
+      "Enabled": true,
+      "IncludeDlls": false,
+      "OnMissingTool": "Fail",
+      "OnSignFailure": "Fail",
+      "Thumbprint": "92E95FB58EFFA6A4A75E77A33CDD6BFE6DD30F1A",
+      "TimestampUrl": "http://timestamp.digicert.com",
+      "Description": "PowerBGInfo"
+    }
+  },
+  "Targets": [
+    {
+      "Name": "powerbginfo",
+      "Kind": "Cli",
+      "ProjectPath": "Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj",
+      "Publish": {
+        "Framework": "net10.0",
+        "Runtimes": [ "win-x64", "win-arm64" ],
+        "Style": "PortableCompat",
+        "OutputPath": "Artefacts/Cli/{rid}",
+        "UseStaging": true,
+        "ClearOutput": true,
+        "KeepSymbols": false,
+        "KeepDocs": false,
+        "ReadyToRun": true,
+        "RenameTo": "powerbginfo.exe",
+        "Zip": true,
+        "ZipPath": "Artefacts/Cli/powerbginfo-{rid}.zip",
+        "SignProfile": "Evotec",
+        "MsBuildProperties": { "PublishProfile": "Standalone" }
+      }
+    }
+  ],
+  "Outputs": {
+    "ManifestTextPath": "Artefacts/Cli/manifest.txt",
+    "ManifestJsonPath": "Artefacts/Cli/manifest.json",
+    "RunReportPath": "Artefacts/Cli/run-report.json"
+  }
+}

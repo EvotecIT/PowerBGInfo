@@ -45,7 +45,6 @@ public partial class BgInfoGenerator
 
     private string GenerateCore(BgInfoConfiguration config)
     {
-        _text = new BgInfoTextResolver(Warning);
         var desktop = _wallpaperService as WallpaperService;
         var applyCurrentWallpaper = desktop?.ValidateTarget(config) ?? true;
         var targetGuard = _wallpaperService as IWallpaperTargetGuard;
@@ -71,7 +70,7 @@ public partial class BgInfoGenerator
 
             try
             {
-                monitors = config.Target == BgInfoTarget.File ? Array.Empty<BgInfoMonitor>() : BgInfoMonitorProvider.GetMonitors();
+                monitors = config.Target == BgInfoTarget.File ? _fileMonitors : BgInfoMonitorProvider.GetMonitors();
             }
             catch
             {

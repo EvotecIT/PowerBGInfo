@@ -13,8 +13,7 @@ public static partial class BgInfoConfigurationJson {
     private static void CheckKeys(IDictionary<string, object?> node, Type type, string path, Action<string> warning) {
         var properties = SettingsOf(type)!;
         foreach (var pair in node) {
-            // Editors and people keep notes under these.
-            if (pair.Key.StartsWith("$", StringComparison.Ordinal) || pair.Key.StartsWith("_", StringComparison.Ordinal) || pair.Key.StartsWith("//", StringComparison.Ordinal)) continue;
+            if (IsNote(pair.Key)) continue;
             var place = path.Length == 0 ? pair.Key : path + "." + pair.Key;
             if (!properties.TryGetValue(pair.Key, out var valueType)) {
                 warning($"{place} is not a known setting and is ignored.{BgInfoNameSuggestion.For(pair.Key, properties.Keys)}");
@@ -37,6 +36,10 @@ public static partial class BgInfoConfigurationJson {
             }
         }
     }
+
+    /// <summary>Whether editors and people keep notes under this key, so it is not a setting.</summary>
+    internal static bool IsNote(string key) =>
+        key.StartsWith("$", StringComparison.Ordinal) || key.StartsWith("_", StringComparison.Ordinal) || key.StartsWith("//", StringComparison.Ordinal);
 
     private static bool IsSettingsObject(Type type) => SettingsOf(type) != null;
 

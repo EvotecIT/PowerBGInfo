@@ -97,6 +97,7 @@ public partial class BgInfoGenerator
             _wallpaperService.SetLogonWallpaper(outputPath);
         }
 
+        _updatedSlideshow = true;
         return true;
     }
 

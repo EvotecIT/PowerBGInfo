@@ -108,7 +108,10 @@ reports those fit adjustments.
 
 ## How do I migrate from BGInfo?
 
-There is no importer for `.bgi` files; rebuild the layout in PowerShell.
+There is no importer for `.bgi` files; rebuild the layout in PowerShell or as
+a JSON file. Like `Bginfo.exe` with a `.bgi` file, the
+[command-line tool](../command-line/) with a JSON file needs nothing else on
+the computer.
 Common BGInfo fields map to `New-BGInfoValue -BuiltinValue`:
 
 | BGInfo field | PowerBGInfo |
@@ -196,6 +199,7 @@ SYSTEM's account first; only a subsequent policy fallback is device-wide.
 
 - One run renders one monitor (`-MonitorIndex`, default `0`). Loop over
   `Get-BGInfoMonitor`, as the reference script does.
+- The [command-line tool](../command-line/) does this with `--all-monitors`.
 - Each monitor needs its own `-OutputFileName`. If two monitors point at
   the same file, both show whatever was written last.
 - On some Remote Desktop session hosts the monitors have no device path and

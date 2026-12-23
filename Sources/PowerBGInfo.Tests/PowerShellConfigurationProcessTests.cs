@@ -26,7 +26,7 @@ public sealed class PowerShellConfigurationProcessTests {
             var error = Assert.Throws<InvalidOperationException>(() => PowerShellConfigurationLoader.Load(fixture.Script, null, null, TimeSpan.FromSeconds(30)));
             Assert.Contains("intentional fixture failure", error.Message);
         } else {
-            Assert.NotNull(PowerShellConfigurationLoader.Load(fixture.Script, null, null, TimeSpan.FromSeconds(30)).Configuration);
+            Assert.NotNull(PowerShellConfigurationLoader.Load(fixture.Script, null, null, TimeSpan.FromSeconds(30)));
         }
 
         var paths = File.ReadAllLines(receipt);
@@ -46,7 +46,7 @@ public sealed class PowerShellConfigurationProcessTests {
 
         string? lifetimeDirectory = null;
         try {
-            Assert.NotNull(PowerShellConfigurationLoader.Load(fixture.Script, null, null, TimeSpan.FromSeconds(30)).Configuration);
+            Assert.NotNull(PowerShellConfigurationLoader.Load(fixture.Script, null, null, TimeSpan.FromSeconds(30)));
             lifetimeDirectory = File.ReadAllText(receipt);
             Assert.Equal("keep", File.ReadAllText(Path.Combine(lifetimeDirectory, "author-data.txt")));
             Assert.Equal(new[] { "author-data.txt" }, Directory.GetFiles(lifetimeDirectory).Select(Path.GetFileName));
@@ -70,8 +70,8 @@ public sealed class PowerShellConfigurationProcessTests {
 
         var loaded = PowerShellConfigurationLoader.Load(fixture.Script, null, null, TimeSpan.FromSeconds(30));
 
-        Assert.NotNull(loaded.Configuration);
-        Assert.Equal(fixture.Directory, loaded.ScriptDirectory);
+        Assert.NotNull(loaded);
+        Assert.Equal(fixture.Directory, loaded.ConfigurationDirectory);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class PowerShellConfigurationProcessTests {
                 Assert.Contains("PowerShell script execution failed with exit code", failure.Message);
                 Assert.Contains("intentional fixture failure", failure.Message);
             } else {
-                Assert.NotNull((await invocation).Configuration);
+                Assert.NotNull(await invocation);
             }
 
             Assert.True(File.Exists(fixture.ChildIdentity), "The real configuration script did not start its native child.");

@@ -10,6 +10,7 @@ route fits which environment, and the one script the other guides build on.
 | Guide | Covers |
 | --- | --- |
 | [Run in production](../deployment/) (this page) | How the module behaves, choosing a route, installing it, the reference script |
+| [Command-line tool](../command-line/) | One program and one JSON file, without PowerShell or the module |
 | [Task Scheduler](../task-scheduler/) | Logon, unlock and timed refresh with `Register-ScheduledTask` |
 | [Group Policy](../group-policy/) | Logon scripts, Group Policy Preferences tasks, wallpaper and lock screen policies |
 | [Microsoft Intune](../intune/) | Win32 app packaging, platform scripts, Remediations, Personalization CSP |
@@ -482,6 +483,10 @@ screen size and fills in the computer's own details. See
 [Live JSON layouts](../layouts-and-overlays/#live-json-layouts). A misspelled
 key or value name is reported as a warning with its place in the file, so
 render once with `-NoApply` and read the warnings before deploying.
+
+Such a file does not need PowerShell on the target either. The
+[command-line tool](../command-line/) renders it, checks it before you deploy
+and draws every monitor at its own size.
 
 ## Keeping sign-in fast
 

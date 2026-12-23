@@ -1,0 +1,99 @@
+# Builds the standalone command-line tool for each platform and runs it there. On a published release the Linux and
+# macOS archives are attached to it. The Windows archives are signed, so Build/Build-Cli.ps1 makes them.
+name: Command-line tool
+
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - 'Sources/PowerBGInfo.Cli/**'
+      - 'Sources/PowerBGInfo/**'
+      - '.github/workflows/cli-release.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.release.tag_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: 'powerbginfo (${{ matrix.rid }})'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: win-arm64, os: windows-11-arm }
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          - { rid: osx-arm64, os: macos-latest }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish
+        run: dotnet publish Sources/PowerBGInfo.Cli/PowerBGInfo.Cli.csproj -c Release -r ${{ matrix.rid }} -p:PublishProfile=Standalone -o out
+      - name: Run it
+        shell: pwsh
+        run: |
+          $suffix = $IsWindows ? '.exe' : ''
+          $tool = Join-Path out "powerbginfo$suffix"
+          Move-Item (Join-Path out "PowerBGInfo.Cli$suffix") $tool
+          $size = (Get-Item $tool).Length
+          if ($size -gt 160MB) { throw "The program grew to $($size / 1MB) MB. Find what was added before raising the limit." }
+          $version = & $tool --version
+          if ($env:GITHUB_EVENT_NAME -eq 'release' -and "v$version" -ne $env:GITHUB_REF_NAME) { throw "The program reports $version in release $env:GITHUB_REF_NAME." }
+          & $tool doctor
+          if ($LASTEXITCODE -ne 0) { throw 'doctor failed.' }
+          & $tool validate Examples/Configuration/PowerBGInfo.HelpDesk.json --strict
+          if ($LASTEXITCODE -ne 0) { throw 'The help desk layout has problems.' }
+          $image = & $tool Examples/Configuration/PowerBGInfo.HelpDesk.json --no-apply --directory rendered
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $image)) { throw 'Rendering failed.' }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - name: Pack
+        if: runner.os != 'Windows'
+        # tar keeps the executable bit.
+        run: |
+          mkdir files
+          tar -czf "files/powerbginfo-$VERSION-${{ matrix.rid }}.tar.gz" -C out powerbginfo
+      - uses: actions/upload-artifact@v7
+        if: runner.os != 'Windows'
+        with:
+          name: powerbginfo-${{ matrix.rid }}
+          path: files/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rendered-${{ matrix.rid }}
+          path: rendered/*.png
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'release'
+    needs: build
+    name: 'Attach to the release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: powerbginfo-*
+          path: files
+          merge-multiple: true
+      - name: Upload with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd files
+          sha256sum *.tar.gz > powerbginfo-unix-SHA256SUMS.txt
+          gh release upload "$GITHUB_REF_NAME" * --clobber --repo "$GITHUB_REPOSITORY"
