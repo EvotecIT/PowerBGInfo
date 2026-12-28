@@ -167,7 +167,7 @@ if (-not [string]::IsNullOrWhiteSpace($PowerForgeRoot)) {
     $PowerForgeCliProject = Join-Path $PowerForgeRoot (Join-Path 'PowerForge.Web.Cli' 'PowerForge.Web.Cli.csproj')
     $cliRoot = Join-Path $PowerForgeRoot 'PowerForge.Web.Cli'
 
-    $tfms = @('net10.0', 'net8.0')
+    $tfms = @('net10.0')
     $cliArtifacts = Get-PowerForgeCliArtifacts -CliRoot $cliRoot -TargetFrameworks $tfms
     $PowerForgeReleaseExe = $cliArtifacts.ReleaseExe
     $PowerForgeReleaseAppHost = $cliArtifacts.ReleaseAppHost

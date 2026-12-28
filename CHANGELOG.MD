@@ -61,6 +61,7 @@
 
 ### Breaking changes
 
+- The `PowerBGInfo` .NET library no longer targets .NET 8 or .NET 9. Use .NET 10. .NET Framework 4.7.2 stays.
 - Removed production `System.Drawing` usage. Public color values now use ChartForgeX colors and PowerShell color parameters accept names, design tokens, or hex strings.
 - Unified topology edge direction values on ChartForgeX's product-neutral `VisualLinkDirection` contract.
 - Updated the ChartForgeX dependency to 1.0.0 and removed compatibility with the retired duplicate direction and drawing contracts.

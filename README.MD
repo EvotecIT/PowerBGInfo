@@ -358,7 +358,7 @@ writes a file without touching the desktop.
 | Certificate authority | What expires soon, and are the CRL and AIA/CDP paths healthy? | `Examples/Run.BGInfo.CertificateAuthority.ps1` |
 | Backup server | Did last night's backups work, and what needs a retry before tonight? | `Examples/Run.BGInfo.BackupServer.ps1` |
 | Jump host | Who is elevated, what is recorded, and what is never allowed here? | `Examples/Run.BGInfo.JumpHost.ps1` |
-| Linux server | What is this Linux box, rendered headless under PowerShell 7? | `Examples/Run.BGInfo.LinuxServer.ps1` |
+| Linux server | What is this Linux box, rendered headless under PowerShell 7.6 or later? | `Examples/Run.BGInfo.LinuxServer.ps1` |
 
 | | |
 | --- | --- |
