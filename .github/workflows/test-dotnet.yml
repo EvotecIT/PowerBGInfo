@@ -15,7 +15,7 @@ on:
       - feature/wallpaper-scenarios
 
 env:
-  DOTNET_VERSION: '8.x'
+  DOTNET_VERSION: '10.x'
   BUILD_CONFIGURATION: 'Release'
 
 jobs:
@@ -30,13 +30,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            10.0.x
-            9.0.x
-            8.0.x
+          dotnet-version: 10.0.x
       - name: Test portable engine and real system facts
-        run: dotnet test Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj -c Release -f net8.0
-      - name: Test portable engine on .NET 10
         run: dotnet test Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj -c Release -f net10.0
       - name: Build portable PowerShell entry point
         run: dotnet build Sources/PowerBGInfo.PowerShell/PowerBGInfo.PowerShell.csproj -c Release -f net10.0
@@ -73,10 +68,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            10.0.x
-            9.0.x
-            ${{ env.DOTNET_VERSION }}
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore dependencies
         run: dotnet restore Sources/PowerBGInfo.sln
@@ -85,7 +77,7 @@ jobs:
         run: dotnet build Sources/PowerBGInfo.sln --configuration ${{ env.BUILD_CONFIGURATION }} --no-restore
 
       - name: Run tests
-        run: dotnet test Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --framework net8.0-windows --no-build --verbosity normal --logger trx --collect:"XPlat Code Coverage"
+        run: dotnet test Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --framework net10.0-windows --no-build --verbosity normal --logger trx --collect:"XPlat Code Coverage"
 
       - name: Run tests on .NET 10, with the command-line tool
         run: dotnet test Sources/PowerBGInfo.Tests/PowerBGInfo.Tests.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --framework net10.0 --no-build --logger trx
@@ -93,7 +85,7 @@ jobs:
       - name: Export config from PowerShell
         shell: pwsh
         run: |
-          Import-Module .\Sources\PowerBGInfo.PowerShell\bin\${{ env.BUILD_CONFIGURATION }}\net8.0-windows\PowerBGInfo.PowerShell.dll -Force
+          Import-Module .\Sources\PowerBGInfo.PowerShell\bin\${{ env.BUILD_CONFIGURATION }}\net10.0-windows\PowerBGInfo.PowerShell.dll -Force
           $sampleImage = (Resolve-Path .\Examples\Samples\TapC-Evotec-2560x1080.jpg).Path
           $configPath = Join-Path $PWD 'interop.bginfo.json'
           $outputDir = Join-Path $PWD 'interop-output'
@@ -136,7 +128,7 @@ jobs:
           $scriptPath = Join-Path $PWD 'interop.bginfo.ps1'
           $scriptOutputDir = Join-Path $PWD 'interop-script-output'
           $scriptJsonPath = Join-Path $PWD 'interop-script.bginfo.json'
-          $modulePath = Join-Path $PWD 'Sources\PowerBGInfo.PowerShell\bin\${{ env.BUILD_CONFIGURATION }}\net8.0-windows\PowerBGInfo.PowerShell.dll'
+          $modulePath = Join-Path $PWD 'Sources\PowerBGInfo.PowerShell\bin\${{ env.BUILD_CONFIGURATION }}\net10.0-windows\PowerBGInfo.PowerShell.dll'
           @"
           New-BGInfo {
               New-BGInfoValue -BuiltinValue HostName
